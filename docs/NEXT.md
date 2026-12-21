@@ -17,3 +17,10 @@
 - **Error reporting:** know when a screen breaks for a user, with the release and the steps that led to it.
 - **Analytics:** see which results people open, correct or ignore. This tells us whether the extraction is useful, which traces cannot.
 - **Data protection:** no meeting titles, names or transcript text in events or error reports.
+
+## Before production: tests and staging
+
+- **Unit tests:** access rules, splitting and merging transcripts, validation of model answers.
+- **Integration tests:** the API with a mocked model, so they are fast and repeatable. A dry run mode calls the real model but saves nothing.
+- **End-to-end tests:** the backend through its API, and the frontend in a real browser.
+- **Staging:** the same setup as production, with synthetic data only. Nothing reaches production without passing there.
