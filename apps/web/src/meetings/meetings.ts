@@ -25,7 +25,7 @@ export type MeetingDetails = Meeting & {
   externalParticipants: { name: string; company: string; title: string }[];
 };
 
-const meetingPath = (id: string) => `${ApiRoute.Meetings}/${encodeURIComponent(id)}` as const;
+export const meetingPath = (id: string) => `${ApiRoute.Meetings}/${encodeURIComponent(id)}` as const;
 
 /** One page of meetings. The user is in the key, so a user never sees what the browser kept for another one. */
 export const useMeetings = ({ query }: GridState) =>

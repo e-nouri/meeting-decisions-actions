@@ -1,4 +1,5 @@
 import { ArrowLeftIcon } from "lucide-react";
+import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { ApiError } from "@/app/api";
 import { Path } from "@/app/navigation";
@@ -6,9 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MeetingDetails } from "@/meetings/meeting-details";
-import { useMeeting } from "@/meetings/meetings";
+import { type MeetingDetails as Details, useMeeting } from "@/meetings/meetings";
 import { Transcript } from "@/meetings/transcript";
+import { MeetingResults } from "@/results/meeting-results";
 
 export function MeetingPage() {
   const { meetingId = "" } = useParams();
@@ -25,7 +28,7 @@ export function MeetingPage() {
       {meeting ? (
         <div className="grid w-full items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
           <MeetingDetails meeting={meeting} />
-          <Transcript meeting={meeting} />
+          <MeetingTabs key={meeting.id} meeting={meeting} />
         </div>
       ) : error ? (
         <MeetingError error={error} onRetry={() => void refetch()} />
@@ -33,6 +36,33 @@ export function MeetingPage() {
         <Skeleton className="h-80 w-full lg:w-80" aria-label="The meeting loads" />
       )}
     </div>
+  );
+}
+
+const Tab = { Results: "results", Transcript: "transcript" } as const;
+
+function MeetingTabs({ meeting }: { meeting: Details }) {
+  const [tab, setTab] = useState<string>(Tab.Results);
+  const [target, setTarget] = useState<number>();
+
+  function openQuote(position: number) {
+    setTarget(position);
+    setTab(Tab.Transcript);
+  }
+
+  return (
+    <Tabs value={tab} onValueChange={setTab} className="min-w-0 gap-4">
+      <TabsList>
+        <TabsTrigger value={Tab.Results}>Decisions and actions</TabsTrigger>
+        <TabsTrigger value={Tab.Transcript}>Transcript</TabsTrigger>
+      </TabsList>
+      <TabsContent value={Tab.Results}>
+        <MeetingResults meetingId={meeting.id} onOpenQuote={openQuote} />
+      </TabsContent>
+      <TabsContent value={Tab.Transcript}>
+        <Transcript meeting={meeting} target={target} />
+      </TabsContent>
+    </Tabs>
   );
 }
 

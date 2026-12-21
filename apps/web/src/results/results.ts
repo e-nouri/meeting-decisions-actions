@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { type ApiPath, ApiRoute, callApi } from "@/app/api";
 import type { GridState, Page } from "@/components/data-grid/grid-state";
 import { readUserId } from "@/login/current-user-id";
+import { meetingPath } from "@/meetings/meetings";
 
 export const ResultKind = { Decision: "decision", Action: "action" } as const;
 export type ResultKind = (typeof ResultKind)[keyof typeof ResultKind];
@@ -39,3 +40,38 @@ export const useActions = (grid: GridState) => useResultPage(ApiRoute.Actions, g
 
 /** The decisions of all the meetings of the user. */
 export const useDecisions = (grid: GridState) => useResultPage(ApiRoute.Decisions, grid);
+
+export const ExtractionStatus = { Queued: "queued", Running: "running", Done: "done", Failed: "failed" } as const;
+export type ExtractionStatus = (typeof ExtractionStatus)[keyof typeof ExtractionStatus];
+
+export type Extraction = {
+  status: ExtractionStatus;
+  model: string | null;
+  inputTokens: number;
+  outputTokens: number;
+  updatedAt: string;
+};
+
+export const isActive = (extraction: Extraction | null | undefined) =>
+  extraction?.status === ExtractionStatus.Queued || extraction?.status === ExtractionStatus.Running;
+
+/** The state of the extraction. The page asks again every two seconds until it ends. */
+export function useExtraction(meetingId: string) {
+  const path = `${meetingPath(meetingId)}/extraction` as const;
+  return useQuery({
+    queryKey: [readUserId(), path],
+    queryFn: ({ signal }) => callApi<{ extraction: Extraction | null }>(path, { signal }),
+    refetchInterval: ({ state }) => (isActive(state.data?.extraction) ? 2_000 : false),
+  });
+}
+
+/** The results of one meeting. The date of the extraction is in the key, so a new extraction loads them again. */
+export function useMeetingResults(meetingId: string, kind: ResultKind, extractedAt: string, grid: GridState) {
+  const path = `${meetingPath(meetingId)}/results` as const;
+  const query = { kind, page: grid.query.page, pageSize: grid.query.pageSize };
+  return useQuery({
+    queryKey: [readUserId(), path, query, extractedAt],
+    queryFn: ({ signal }) => callApi<Page<Result>>(path, { query, signal }),
+    placeholderData: keepPreviousData,
+  });
+}
