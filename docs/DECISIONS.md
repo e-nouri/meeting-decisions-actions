@@ -57,6 +57,8 @@ This exercise is typed extraction: a transcript goes in, and a list of fields co
 
 ## Guardrails: Clef is the gate
 
+**In this version, Clef does not run yet.** The steps 1 and 3 work, so each result waits for a person, and the confidence is empty. The code can call Clef, but the worker does not use it. We had no time to test it with LM Studio.
+
 Clairic proposes the results. No result becomes an action or a decision before it goes through these steps:
 
 1. **Code:** the format is valid, the quote is in the transcript, the owner was in the meeting, and the date is possible.
