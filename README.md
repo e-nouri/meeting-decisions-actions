@@ -1,5 +1,17 @@
 # Exercice technique Seedext – Dév full-stack
 
+## Documentation
+
+| Document | Contenu |
+| --- | --- |
+| [Décisions](docs/DECISIONS.md) | les décisions qui ont compté, et pourquoi |
+| [Utilisation de l’IA](docs/AI_USAGE.md) | outils, délégation, garde-fous, erreur d’un agent |
+| [Prochaine étape](docs/NEXT.md) | la prochaine chose à livrer, et pourquoi |
+| [Notes pour la relecture](docs/NOTES_FOR_REVIEW.md) | points à relire ou à aborder au débrief |
+| [Règles de contribution](docs/CONTRIBUTE.md) | commits, données, agents de code |
+
+## Brief
+
 <!-- TODO: début du brief manquant (blocs 0 à 14 de la page Notion), y compris le titre de la section ci-dessous -->
 
 - **Modèle.** Utilisez le fournisseur de votre choix, ou un extracteur simulé. Si vous simulez, expliquez ce qui changerait avec un vrai modèle.
