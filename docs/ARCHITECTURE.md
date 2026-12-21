@@ -19,7 +19,7 @@ flowchart LR
   otel -.->|masked| phoenix[Phoenix]
 ```
 
-Solid lines are this version. Dotted lines are possible later: see [Next](NEXT.md).
+Solid lines are this version. Dotted lines are possible later: see [Next](NEXT.md) and [Later](LATER.md).
 
 | Block | Its job | Talks to | Status |
 | --- | --- | --- | --- |

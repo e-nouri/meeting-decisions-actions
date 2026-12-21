@@ -74,6 +74,7 @@ podman compose stop
 | [AI usage](docs/AI_USAGE.md) | the tools, the rules for agents, and a mistake of an agent |
 | [Prompt](docs/PROMPT.md) | how we wrote and tested the prompt, and its limits |
 | [Cost](docs/COST.md) | the tokens, the cost of the AI, and why we host the models |
-| [Next](docs/NEXT.md) | the next steps and their reasons |
+| [Next](docs/NEXT.md) | the next thing to ship, and why |
+| [Later](docs/LATER.md) | the steps after it |
 | [Notes for review](docs/NOTES_FOR_REVIEW.md) | the points to discuss |
 | [Contributing rules](docs/CONTRIBUTE.md) | commits, data and agents |
