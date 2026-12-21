@@ -5,3 +5,10 @@
 - **Backend:** Python with Pydantic. Everything a model returns is validated against a schema before we store or show it.
 - **Frontend:** React with TypeScript, Tailwind and shadcn.
 - **Why two parts:** access rules and model calls stay on the server. The browser only receives what the user is allowed to see.
+
+## LiteLLM proxy between the app and the models
+
+- **What:** the code only knows an alias, such as `extract`. LiteLLM maps it to the real model.
+- **Why:** changing the model or the provider is a config change, not a code change. The proxy is also one place to control cost, caching and fallbacks.
+- **First model:** Qwen, running locally in LM Studio, so transcripts stay on the machine.
+- **Trade-off:** one more service to run. Budgets and spend tracking also need a database behind the proxy.
