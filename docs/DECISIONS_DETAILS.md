@@ -19,7 +19,7 @@ The most important ones are in [Decisions](DECISIONS.md).
 ## One monorepo
 
 - **What:** backend, frontend and shared code live in one repository.
-- **Why:** with one language, both sides share the same schemas and types. A change to the API and to the screen that uses it is checked together.
+- **Why:** one language and one set of checks for both sides. A change to the API and to the screen that uses it is in the same history. The types are not shared yet: see [Later](LATER.md).
 
 ## PostgreSQL with Prisma
 
@@ -54,7 +54,7 @@ This exercise is typed extraction: a transcript goes in, and a list of fields co
 | Clairic | extracts typed fields | finds the decisions and the actions |
 | Clef | selects an answer from a fixed list | judges each result before we accept it |
 
-- **Why they fit:** Clairic gives the position of its evidence in the text, which is our quote. It accepts a reference date, so "Friday" becomes a real date. Clef gives a probability for each answer.
+- **Why they fit:** Clairic fills a schema, and Clef gives a probability for each answer. The native version of Clairic also gives the position of its evidence. LM Studio does not, so Clairic gives the number of the turn, and we take the quote from the database.
 - **Privacy:** both come from Cloudflare, are fine-tuned from Qwen, and have open weights (Apache 2.0). We can host them on premise, or on a private network in a cloud that we control. Jev is similar, but it is only a hosted service.
 - **Limit:** the schema fixes the format, not the truth. The model can still be wrong, so the user can correct each result.
 
