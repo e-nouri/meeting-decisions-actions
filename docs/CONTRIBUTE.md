@@ -31,7 +31,7 @@ Format: `type: short description`
 
 - The exercise data is synthetic, but the code must treat it like real personal data.
 - Record in `DECISIONS.md` any choice to send this data to an external service.
-- Never commit secrets (API keys, `.env`).
+- Never commit secrets, such as API keys. Git tracks `.env` with local values only. Set real values in the shell.
 
 ## Coding agents
 

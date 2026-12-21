@@ -30,6 +30,6 @@ For each change:
 
 ## Never commit
 
-- Secrets, `.env` files or API keys.
+- Secrets or API keys. Git tracks `.env`: it contains only local values, so do not put a real one in it.
 - Generated files or dependencies.
 - The exercise data, until `docs/DECISIONS.md` says how we handle it.
