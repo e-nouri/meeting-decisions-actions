@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { User } from "@/login/fake-users";
+import type { User } from "@/login/users";
 
 type LoginFormProps = { users: User[]; onLogin: (user: User) => void };
 

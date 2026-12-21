@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
-import type { User } from "@/login/fake-users";
+import type { User } from "@/login/users";
 
 export type NavUserProps = { user: User; onChangeUser: () => void };
 

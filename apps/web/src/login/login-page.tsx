@@ -1,12 +1,10 @@
-import { type User, fakeUsers } from "@/login/fake-users";
-import { LoginForm } from "@/login/login-form";
+import type { ReactNode } from "react";
 
-export function LoginPage({ onLogin }: { onLogin: (user: User) => void }) {
+/** Puts its content in the middle of the window. */
+export function LoginPage({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <LoginForm users={fakeUsers} onLogin={onLogin} />
-      </div>
+      <div className="w-full max-w-sm">{children}</div>
     </div>
   );
 }
