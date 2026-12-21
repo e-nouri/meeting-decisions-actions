@@ -48,7 +48,14 @@ export const useActions = (grid: GridState) => useResultPage(ApiRoute.Actions, g
 /** The decisions of all the meetings of the user. */
 export const useDecisions = (grid: GridState) => useResultPage(ApiRoute.Decisions, grid);
 
-export const ExtractionStatus = { Queued: "queued", Running: "running", Done: "done", Failed: "failed" } as const;
+export const ExtractionStatus = {
+  Queued: "queued",
+  Running: "running",
+  Done: "done",
+  Failed: "failed",
+  /** The user cannot start it again. */
+  Blocked: "blocked",
+} as const;
 export type ExtractionStatus = (typeof ExtractionStatus)[keyof typeof ExtractionStatus];
 
 export type Extraction = {
@@ -60,6 +67,8 @@ export type Extraction = {
   cost: number | null;
   /** A long meeting has several parts. The total is 0 until the worker starts. */
   parts: { done: number; total: number };
+  /** A short reason, when it failed or when it is blocked. */
+  failure: string | null;
   updatedAt: string;
 };
 
