@@ -1,5 +1,6 @@
+import { LoaderCircleIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { type Extraction, ExtractionStatus } from "@/results/results";
+import { type Extraction, ExtractionStatus, isActive } from "@/results/results";
 
 const FAKE_MODEL = "fake";
 const count = new Intl.NumberFormat("en-GB");
@@ -19,6 +20,7 @@ export function ExtractionSummary({ extraction, isError }: { extraction: Extract
 
   return (
     <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground" role="status">
+      {isActive(extraction) && <LoaderCircleIcon className="size-4 animate-spin" aria-hidden />}
       {texts[status]}
       {status === ExtractionStatus.Done && (
         <span>
