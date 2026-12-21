@@ -20,6 +20,7 @@
 
 ## Before production: tests and staging
 
+- **Protection tests first:** client isolation and private meetings. The specs are in [tests/PROTECTION.md](../tests/PROTECTION.md).
 - **Unit tests:** access rules, splitting and merging transcripts, validation of model answers.
 - **Integration tests:** the API with a mocked model, so they are fast and repeatable. A dry run mode calls the real model but saves nothing.
 - **End-to-end tests:** the backend through its API, and the frontend in a real browser.
