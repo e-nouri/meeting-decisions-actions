@@ -10,9 +10,11 @@ const MAXIMUM_TEXT = 1_000;
 /** A person can give the date just before or just after they accept the action. */
 const TURNS_AROUND = 3;
 
-/** Removes a result whose turn is not in this part, and a date that nobody said. */
+/** Removes a result whose turn is not in this part, a date that nobody said, and an owner that nobody can know. */
 export function checkAnswer(answer: Answer, part: Part, context: MeetingContext): Found[] {
   const turns = new Map(part.turns.map((turn) => [turn.position, turn]));
+  // An imported recording has "Speaker 1" and "Speaker 2": nobody can know who accepts an action.
+  const hasNames = [...part.before, ...part.turns].some(({ speaker }) => context.people.includes(speaker));
   const seen = new Set<string>();
   const found: Found[] = [];
 
@@ -28,7 +30,7 @@ export function checkAnswer(answer: Answer, part: Part, context: MeetingContext)
   for (const { turn, text } of answer.decisions) add(ResultKind.decision, turn, text, null, null);
   for (const { turn, text, owner, dateWords, dueDate } of answer.actions) {
     const isSaid = dateWords !== null && wasSaid(dateWords, turn, part);
-    add(ResultKind.action, turn, text, owner, isSaid ? checkDate(dueDate, dateWords, context) : null);
+    add(ResultKind.action, turn, text, hasNames ? owner : null, isSaid ? checkDate(dueDate, dateWords, context) : null);
   }
   return found;
 }

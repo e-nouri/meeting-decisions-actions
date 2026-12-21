@@ -8,7 +8,7 @@ const part = {
   before: [turn(9, "On valide le budget.")],
   turns: [turn(10, "Tu peux l'envoyer quand ?"), turn(11, "Je l'envoie jeudi, au plus tard."), turn(12, "Très bien.")],
 };
-const context = { title: "Point hebdo", startedAt: new Date("2026-10-05T09:30:00+02:00"), languages: ["fr", "en"], people: [] };
+const context = { title: "Point hebdo", startedAt: new Date("2026-10-05T09:30:00+02:00"), languages: ["fr", "en"], people: ["Léa Fontaine"] };
 const action = { turn: 11, text: "Envoyer le questionnaire", owner: "Léa Fontaine", dateWords: "Jeudi au plus tard", dueDate: "2026-10-08" };
 const check = (answer: Partial<Answer>) => checkAnswer({ decisions: [], actions: [], ...answer }, part, context);
 
@@ -44,4 +44,10 @@ test("a date that nobody said, or that is not possible, is removed, and the acti
 test("a hidden character or a line break does not come back in the text", () => {
   const [found] = check({ actions: [{ ...action, text: " Envoyer\n\u202Ele\u200B  questionnaire\u0000 " }] });
   assert.equal(found?.text, "Envoyer le questionnaire");
+});
+
+test("without the names of the speakers, as in m-012, an action has no owner", () => {
+  const unnamed = { before: [], turns: part.turns.map((turn) => ({ ...turn, speaker: "Speaker 3" })) };
+  const [found] = checkAnswer({ decisions: [], actions: [action] }, unnamed, context);
+  assert.deepEqual([found?.text, found?.owner], [action.text, null]);
 });
