@@ -1,3 +1,3 @@
-# Notes pour la relecture
+# Notes for review
 
-Points à relire ou à aborder au débrief, ajoutés au fil du travail.
+Points to review or raise at the debrief, added as the work goes.
