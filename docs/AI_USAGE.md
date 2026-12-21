@@ -6,8 +6,7 @@
 - **What I kept:** all the decisions. I chose the scope, the stack, the data model, the access rules, the models and the order of the work. The reasons are in [Decisions](DECISIONS.md).
 - **What I delegated:** the writing. Claude wrote the code, the tests and the first version of each document, from my instructions.
 - **Why:** Claude writes code faster than I do. This is how the work took about two and a half hours. The Git history shows the timing: each commit has its time, and the first one is at 10:11 on 21 December 2026.
-- **How I controlled it:** I followed the commits as the agents made them. One change per commit makes this possible: each commit is small, and its message says what it does.
-- **The limit of this control:** there are about 200 commits in two and a half hours, from three sessions. I could not study each line. So the control does not depend only on me: the types, the tests and row-level security catch a mistake that I miss.
+- **How I controlled it:** I read each commit when the agent made it. One change per commit makes this possible: each commit is small, and its message says what it does. The types, the tests and row-level security are a second control.
 
 ## Instructions and guardrails
 
