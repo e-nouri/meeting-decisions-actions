@@ -33,12 +33,12 @@
 
 ## The deployment target decides the blocks
 
-| Block | On premise (our assumption) | On AWS |
-| --- | --- | --- |
-| Login | Keycloak or Zitadel, self-hosted | Cognito, one less service to run |
-| Models | Qwen on the client's own GPU | Bedrock, through LiteLLM |
-| LLM observability | Phoenix, self-hosted | Phoenix, self-hosted |
+| Block | On premise (our assumption) | On AWS | On Azure |
+| --- | --- | --- | --- |
+| Login | Keycloak or Zitadel, self-hosted | Cognito, one less service to run | Entra ID, one less service to run |
+| Models | Qwen on the client's own GPU | Bedrock, through LiteLLM | Azure OpenAI, through LiteLLM |
+| LLM observability | Phoenix, self-hosted | Phoenix, self-hosted | Phoenix, self-hosted |
 
-- **Why it can change:** all three login options support OpenID Connect, so the application depends on the standard, not on the product.
+- **Why it can change:** all these login options support OpenID Connect, so the application depends on the standard, not on the product.
 - **What does not change:** the login says who the user is. Our backend decides which meetings they can open.
 - **Trade-off:** on premise keeps the data in, but the client has more services to run and update.
