@@ -22,7 +22,24 @@ describe("the extraction", { skip: url ? false : "DATABASE_URL is not set" }, ()
   const state = () => inOrganization((transaction) => transaction.extraction.findUnique({ where: { meetingId }, include: { parts: true } }));
   const results = () => inOrganization((transaction) => transaction.result.findMany({ where: { meetingId }, orderBy: { turnPosition: "asc" } }));
 
-  /** A model that gives these answers, one for each call. */
+  /** Clef gives the same probability to each question. Without one, it is off. */
+  function fakeJudge(probability?: number) {
+    let calls = 0;
+    const judge = async ({ questions }: { questions: Record<string, { criteria?: object }> }) => {
+      calls++;
+      if (probability === undefined) throw new ModelError(ModelRoute.SystemOne, ModelFailure.Unavailable);
+      const answers = Object.fromEntries(
+        Object.entries(questions).map(([name, { criteria = {} }]) => [
+          name,
+          { probability, probabilities: Object.fromEntries(Object.keys(criteria).map((label) => [label, probability])) },
+        ]),
+      );
+      return { answers, tokens: { input: 5, output: 0 } };
+    };
+    return { judge, calls: () => calls };
+  }
+
+  /** A Clairic that gives these answers, one for each call, with a Clef that is off. */
   function fakeModels(...answers: (Partial<Answer> | Error)[]) {
     let calls = 0;
     const extract = async () => {
@@ -30,7 +47,7 @@ describe("the extraction", { skip: url ? false : "DATABASE_URL is not set" }, ()
       if (!answer || answer instanceof Error) throw answer ?? new Error("One call too many");
       return { value: { decisions: [], actions: [], ...answer }, tokens: { input: 100, output: 10 } };
     };
-    return { models: { extract } as unknown as Models, calls: () => calls };
+    return { models: { extract, judge: fakeJudge().judge } as unknown as Models, calls: () => calls };
   }
   const decision = (turn: number, text: string) => ({ turn, text });
 
@@ -61,6 +78,25 @@ describe("the extraction", { skip: url ? false : "DATABASE_URL is not set" }, ()
     assert.equal(rows[0]?.quote, turn?.text);
     const { status, inputTokens, outputTokens, parts } = (await state())!;
     assert.deepEqual([status, inputTokens, outputTokens, parts], ["done", 100, 10, []]);
+  });
+
+  test("only what Clef is sure of is approved, and an action without an owner always waits", async () => {
+    const action = { turn: 2, text: "Rappeler", owner: "Yann Le Goff", dateWords: null, dueDate: null };
+    const answer = { decisions: [decision(1, "Un")], actions: [action, { ...action, turn: 3, owner: null }] };
+    for (const [probability, expected] of [[0.9, ["approved", "approved", "waiting"]], [0.79, ["waiting", "waiting", "waiting"]]] as const) {
+      await runExtraction(database, { ...fakeModels(answer).models, ...fakeJudge(probability) } as unknown as Models, job);
+      const rows = await results();
+      assert.deepEqual(rows.map(({ status }) => status), expected);
+      assert.deepEqual(rows.map(({ confidence }) => confidence), [probability, probability, probability]);
+    }
+  });
+
+  test("when Clef is off, the extraction ends, the results wait, and we ask only one time", async () => {
+    const off = fakeJudge();
+    const { models } = fakeModels({ decisions: [decision(1, "Un"), decision(2, "Deux")] });
+    await runExtraction(database, { ...models, judge: off.judge } as unknown as Models, job);
+    assert.deepEqual((await results()).map(({ status, confidence }) => [status, confidence]), [["waiting", null], ["waiting", null]]);
+    assert.equal(off.calls(), 1);
   });
 
   test("a new extraction keeps what a person corrected or rejected, and does not add it again", async () => {

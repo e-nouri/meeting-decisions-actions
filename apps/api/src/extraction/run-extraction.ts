@@ -3,14 +3,17 @@ import {
   ExtractionStatus,
   type Prisma,
   type PrismaClient,
+  ResultKind,
   ResultOrigin,
   ResultStatus,
 } from "../generated/prisma/client.ts";
-import type { Models } from "../models/client.ts";
-import { answerSchema, Found, type MeetingContext } from "../types/extraction.ts";
+import { ModelError, type Models } from "../models/client.ts";
+import { answerSchema, type Found, Judged, type MeetingContext } from "../types/extraction.ts";
 import { Model } from "../types/models.ts";
 import type { ExtractJob } from "../types/queue.ts";
+import { MINIMUM_CONFIDENCE } from "../types/results.ts";
 import { checkAnswer } from "./check.ts";
+import { judgeResult } from "./judge.ts";
 import { instructionsFor, toText } from "./prompt.ts";
 import { type Part, splitTranscript } from "./split.ts";
 
@@ -26,6 +29,7 @@ export async function runExtraction(database: PrismaClient, models: Models, job:
     forOrganization(database, organizationId, run);
 
   const { context, people, parts, saved } = await inOrganization((transaction) => begin(transaction, meetingId));
+  const judge = openJudge(models, context);
   for (const [position, part] of parts.entries()) {
     if (saved.has(position)) continue;
     // No transaction here: a model call can take minutes.
@@ -34,7 +38,13 @@ export async function runExtraction(database: PrismaClient, models: Models, job:
       text: textOf(part),
       schema: answerSchema(context.people),
     });
-    const found = checkAnswer(value, part, context);
+    const found: Judged[] = [];
+    for (const result of checkAnswer(value, part, context)) {
+      const { confidence, input, output } = await judge(result, part);
+      found.push({ ...result, confidence });
+      tokens.input += input;
+      tokens.output += output;
+    }
     saved.set(position, found);
     await inOrganization(async (transaction) => {
       await transaction.extractionPart.create({ data: { meetingId, organizationId, position, found } });
@@ -46,6 +56,24 @@ export async function runExtraction(database: PrismaClient, models: Models, job:
   }
   const found = [...saved.values()].flat();
   await inOrganization((transaction) => finish(transaction, job, found, people));
+}
+
+/** Clef can be off: then the results wait for a person, and the extraction does not fail. We do not ask it again in this run. */
+function openJudge(models: Models, context: MeetingContext) {
+  let isOff = false;
+  const noAnswer = { confidence: null, input: 0, output: 0 };
+  return async (found: Found, part: Part): Promise<{ confidence: number | null; input: number; output: number }> => {
+    if (isOff) return noAnswer;
+    try {
+      const { confidence, tokens } = await judgeResult(models, found, part, context);
+      return { confidence, ...tokens };
+    } catch (error) {
+      if (!(error instanceof ModelError)) throw error;
+      console.error(`Clef does not answer, the results wait for a person: ${error.message}`);
+      isOff = true;
+      return noAnswer;
+    }
+  };
 }
 
 /** The reason is one of our own short texts, never the text of an error. */
@@ -89,23 +117,29 @@ async function begin(transaction: Prisma.TransactionClient, meetingId: string) {
   ]);
   const { title, startedAt, languages } = meeting;
   const context: MeetingContext = { title, startedAt, languages, people: [...people.keys()] };
-  const saved = new Map(meeting.extraction?.parts.map(({ position, found }) => [position, Found.array().parse(found)]));
+  const saved = new Map(meeting.extraction?.parts.map(({ position, found }) => [position, Judged.array().parse(found)]));
   return { context, people, parts, saved };
 }
 
-/** Each new result waits for a person: nothing judges the results yet. */
-async function finish(transaction: Prisma.TransactionClient, job: ExtractJob, found: Found[], people: People) {
+/** Only a sure result with an owner is approved. Each other one waits for a person. */
+const statusOf = ({ kind, owner, confidence }: Judged) =>
+  confidence !== null && confidence >= MINIMUM_CONFIDENCE && (kind === ResultKind.decision || owner !== null)
+    ? ResultStatus.approved
+    : ResultStatus.waiting;
+
+async function finish(transaction: Prisma.TransactionClient, job: ExtractJob, found: Judged[], people: People) {
   const { meetingId, organizationId } = job;
   const extracted = { meetingId, origin: ResultOrigin.extraction };
   await transaction.result.deleteMany({ where: { ...extracted, editedAt: null } });
   // What a person corrected, approved or rejected stays, and does not come back a second time.
   const kept = await transaction.result.findMany({ where: extracted });
-  const isKept = ({ kind, turn }: Found) => kept.some((row) => row.kind === kind && row.turnPosition === turn);
+  const isKept = ({ kind, turn }: Judged) => kept.some((row) => row.kind === kind && row.turnPosition === turn);
 
   await transaction.result.createMany({
     data: found
       .filter((result) => !isKept(result))
-      .map(({ kind, turn, text, owner, dueDate, quote }) => {
+      .map((result) => {
+        const { kind, turn, text, owner, dueDate, quote, confidence } = result;
         const ownerId = owner === null ? null : (people.get(owner) ?? null);
         return {
           ...extracted,
@@ -117,7 +151,8 @@ async function finish(transaction: Prisma.TransactionClient, job: ExtractJob, fo
           ownerName: ownerId === null ? owner : null,
           dueDate: dueDate === null ? null : new Date(dueDate),
           turnPosition: turn,
-          status: ResultStatus.waiting,
+          confidence,
+          status: statusOf(result),
         };
       }),
   });
