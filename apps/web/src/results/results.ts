@@ -56,6 +56,8 @@ export type Extraction = {
   model: string | null;
   inputTokens: number;
   outputTokens: number;
+  /** In US dollars. Null if it is not known. */
+  cost: number | null;
   /** A long meeting has several parts. The total is 0 until the worker starts. */
   parts: { done: number; total: number };
   updatedAt: string;
