@@ -42,3 +42,9 @@
 - **Why it can change:** all these login options support OpenID Connect, so the application depends on the standard, not on the product.
 - **What does not change:** the login says who the user is. Our backend decides which meetings they can open.
 - **Trade-off:** on premise keeps the data in, but the client has more services to run and update.
+
+## No real login in this version
+
+- **What:** a "sign in as" list, where you pick one of the users from the data.
+- **Why:** lack of time. We kept the hours for the access rules, which a real login would not replace.
+- **Limit:** anyone can pick any user, so this version must not hold real meetings. A real login comes from the table above.
