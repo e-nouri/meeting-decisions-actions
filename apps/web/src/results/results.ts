@@ -36,3 +36,6 @@ function useResultPage(path: ApiPath, { query: { page, pageSize, search } }: Gri
 
 /** The actions of the user, in all their meetings. */
 export const useActions = (grid: GridState) => useResultPage(ApiRoute.Actions, grid);
+
+/** The decisions of all the meetings of the user. */
+export const useDecisions = (grid: GridState) => useResultPage(ApiRoute.Decisions, grid);

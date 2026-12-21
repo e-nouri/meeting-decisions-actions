@@ -8,7 +8,7 @@ import { useCurrentUser } from "@/login/use-current-user";
 import { useUsers } from "@/login/users";
 import { UsersError } from "@/login/users-error";
 import { ActionsPage } from "@/pages/actions-page";
-import { EmptyPage } from "@/pages/empty-page";
+import { DecisionsPage } from "@/pages/decisions-page";
 import { MeetingPage } from "@/pages/meeting-page";
 import { MeetingsPage } from "@/pages/meetings-page";
 
@@ -35,7 +35,7 @@ export function App() {
       <Routes>
         <Route element={<AppLayout user={user} onChangeUser={logout} />}>
           <Route path={Path.Actions} element={<ActionsPage />} />
-          <Route path={Path.Decisions} element={<EmptyPage />} />
+          <Route path={Path.Decisions} element={<DecisionsPage />} />
           <Route path={Path.Meetings} element={<MeetingsPage />} />
           <Route path={`${Path.Meetings}/:meetingId`} element={<MeetingPage />} />
           <Route path="*" element={<Navigate to={Path.Actions} replace />} />
