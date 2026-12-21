@@ -180,20 +180,6 @@
     ]
   },
   {
-    "meetingId": "m-004",
-    "status": "running",
-    "inputTokens": 0,
-    "outputTokens": 0,
-    "results": []
-  },
-  {
-    "meetingId": "m-005",
-    "status": "queued",
-    "inputTokens": 0,
-    "outputTokens": 0,
-    "results": []
-  },
-  {
     "meetingId": "m-006",
     "status": "done",
     "inputTokens": 1980,
