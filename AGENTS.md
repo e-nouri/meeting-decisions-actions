@@ -2,6 +2,14 @@
 
 Read [docs/CONTRIBUTE.md](docs/CONTRIBUTE.md) first. Its rules apply to you too.
 
+## Language
+
+Use ASD-STE100 (Simplified Technical English) for all documentation, comments and commit messages:
+
+- Write short sentences. Give one instruction in each sentence.
+- Use the active voice and simple verb tenses.
+- Use one word for one meaning. Do not change the word for variety.
+
 ## Git process
 
 For each change:
