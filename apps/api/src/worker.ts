@@ -1,4 +1,4 @@
-import { requireEnv } from "./env.ts";
+import { requireEnv } from "./config/env.ts";
 import { openQueue } from "./queue.ts";
 import { ExtractJob, Queue } from "./types.ts";
 

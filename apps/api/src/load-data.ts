@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
 import { openDatabase } from "./database.ts";
-import { requireEnv } from "./env.ts";
+import { requireEnv } from "./config/env.ts";
 import { type Prisma, Role, Source } from "./generated/prisma/client.ts";
 
 const Organizations = z.array(z.strictObject({ id: z.string(), name: z.string(), sector: z.string() }));

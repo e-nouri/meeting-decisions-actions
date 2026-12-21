@@ -1,7 +1,7 @@
 // Runs in the "migrate" container, as the owner of the tables. Running it again changes nothing.
 import pg from "pg";
 import { PgBoss } from "pg-boss";
-import { requireEnv } from "./env.ts";
+import { requireEnv } from "./config/env.ts";
 import { Queue } from "./types.ts";
 
 const connectionString = requireEnv("MIGRATION_DATABASE_URL");
