@@ -6,12 +6,19 @@
 #
 # LiteLLM also has POST /v1/extraction for Clairic, but only with the API of Cloudflare.
 # LM Studio does not have this endpoint, so there Clairic works as a chat model.
+#
+# LiteLLM returns the cost of each call. LM Studio does not charge for tokens, so the price here is zero.
+# For a provider that charges, remove the two "cost" lines: LiteLLM knows the prices of most models.
 model_list:
   - model_name: extract
     litellm_params:
       model: lm_studio/clairic-flash
+      input_cost_per_token: 0
+      output_cost_per_token: 0
       extra_body:
         reasoning_effort: none # with thinking, it finds nothing
   - model_name: judge
     litellm_params:
       model: lm_studio/cloudflare_clef-flash
+      input_cost_per_token: 0
+      output_cost_per_token: 0
