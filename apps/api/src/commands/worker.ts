@@ -1,6 +1,6 @@
-import { requireEnv } from "./config/env.ts";
-import { openQueue } from "./queue/client.ts";
-import { ExtractJob, Queue } from "./types.ts";
+import { requireEnv } from "../config/env.ts";
+import { openQueue } from "../queue/client.ts";
+import { ExtractJob, Queue } from "../types.ts";
 
 const boss = openQueue(requireEnv("DATABASE_URL"));
 await boss.start();

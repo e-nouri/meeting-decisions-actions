@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "generate": "prisma generate",
-    "dev": "node --watch src/server.ts",
-    "start": "node src/server.ts",
+    "dev": "node --watch src/commands/server.ts",
+    "start": "node src/commands/server.ts",
     "typecheck": "tsc",
     "test": "node --test"
   },

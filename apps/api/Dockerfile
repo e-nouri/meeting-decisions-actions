@@ -15,7 +15,7 @@ COPY apps/api apps/api
 WORKDIR /repo/apps/api
 RUN node_modules/.bin/prisma generate
 USER node
-CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node src/setup-queue.ts && node src/load-data.ts"]
+CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node src/commands/setup-queue.ts && node src/commands/load-data.ts"]
 
 # The API and the worker. compose.yaml gives the worker its own command.
 FROM base
@@ -26,4 +26,4 @@ COPY --from=migrate /repo/apps/api/src/generated apps/api/src/generated
 WORKDIR /repo/apps/api
 USER node
 EXPOSE 3001
-CMD ["node", "src/server.ts"]
+CMD ["node", "src/commands/server.ts"]

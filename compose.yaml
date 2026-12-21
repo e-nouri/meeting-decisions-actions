@@ -29,7 +29,7 @@ services:
   worker:
     image: seedext-api
     build: { context: ., dockerfile: apps/api/Dockerfile }
-    command: ["node", "src/worker.ts"]
+    command: ["node", "src/commands/worker.ts"]
     environment:
       DATABASE_URL: postgresql://app:${APP_DB_PASSWORD:-local-only-app}@postgres:5432/meetings
     depends_on:
