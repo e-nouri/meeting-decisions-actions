@@ -6,11 +6,12 @@
 - **The target is on premise.** The client hosts the application, and no transcript has to leave their network. We choose blocks that can run there.
 - **Cloud stays possible.** The brief we have does not say where this will be deployed, so no block should lock us in.
 
-## Python backend, React frontend
+## TypeScript for the backend and the frontend
 
-- **Backend:** Python with Pydantic. Everything a model returns is validated against a schema before we store or show it.
-- **Frontend:** React with TypeScript, Tailwind and shadcn.
+- **Backend:** Node.js with Fastify. Zod validates everything a model returns before we store or show it.
+- **Frontend:** React with Tailwind and shadcn.
 - **Why two parts:** access rules and model calls stay on the server. The browser only receives what the user is allowed to see.
+- **Why not Python:** it was our first choice, and we would still pick it for heavy AI or ML work, such as training or running our own models. Here we only call a model over HTTP, which TypeScript does as well. If that work comes, it goes in a separate Python service.
 
 ## LiteLLM proxy between the app and the models
 
