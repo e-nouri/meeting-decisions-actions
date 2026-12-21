@@ -24,3 +24,8 @@
 - **Integration tests:** the API with a mocked model, so they are fast and repeatable. A dry run mode calls the real model but saves nothing.
 - **End-to-end tests:** the backend through its API, and the frontend in a real browser.
 - **Staging:** the same setup as production, with synthetic data only. Nothing reaches production without passing there.
+
+## If we go to the cloud: infrastructure as code
+
+- **What:** the whole environment is described in code. A new organization gets its own deployment from the same definition, with other settings.
+- **What we rework:** login, models, secrets and storage move to managed services. See [Deployment](DEPLOYMENT.md).
