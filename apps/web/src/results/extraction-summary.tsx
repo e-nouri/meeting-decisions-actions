@@ -16,12 +16,17 @@ const texts: Record<ExtractionStatus, string> = {
 export function ExtractionSummary({ extraction, isError }: { extraction: Extraction | null; isError: boolean }) {
   if (isError) return <p className="text-sm text-muted-foreground">The state of the extraction is not available.</p>;
   if (!extraction) return <p className="text-sm text-muted-foreground">This meeting has no extraction yet.</p>;
-  const { status, model, inputTokens, outputTokens } = extraction;
+  const { status, model, inputTokens, outputTokens, parts } = extraction;
 
   return (
     <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground" role="status">
       {isActive(extraction) && <LoaderCircleIcon className="size-4 animate-spin" aria-hidden />}
       {texts[status]}
+      {status === ExtractionStatus.Running && parts.total > 1 && (
+        <span>
+          Parts done: {parts.done} of {parts.total}.
+        </span>
+      )}
       {status === ExtractionStatus.Done && (
         <span>
           Tokens: {count.format(inputTokens)} read, {count.format(outputTokens)} written.

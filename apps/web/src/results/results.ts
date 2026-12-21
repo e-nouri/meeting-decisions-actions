@@ -56,6 +56,8 @@ export type Extraction = {
   model: string | null;
   inputTokens: number;
   outputTokens: number;
+  /** A long meeting has several parts. The total is 0 until the worker starts. */
+  parts: { done: number; total: number };
   updatedAt: string;
 };
 
