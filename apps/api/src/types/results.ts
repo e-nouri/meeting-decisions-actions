@@ -1,4 +1,6 @@
-import type { ExtractionStatus, ResultKind, ResultOrigin, ResultStatus } from "../generated/prisma/client.ts";
+import { z } from "zod";
+import { type ExtractionStatus, ResultKind, type ResultOrigin, type ResultStatus } from "../generated/prisma/client.ts";
+import { PageQuery } from "./page.ts";
 
 /** Below this confidence, a result waits for the approval of a person. */
 export const MINIMUM_CONFIDENCE = 0.8;
@@ -29,3 +31,9 @@ export type ResultItem = {
   quote: { text: string; position: number; startSeconds: number } | null;
   meeting: { id: string; title: string; startedAt: Date };
 };
+
+export const ResultsQuery = PageQuery.extend({ search: z.string().trim().max(100).default("") });
+export type ResultsQuery = z.infer<typeof ResultsQuery>;
+
+export const MeetingResultsQuery = PageQuery.extend({ kind: z.enum(ResultKind) });
+export type MeetingResultsQuery = z.infer<typeof MeetingResultsQuery>;

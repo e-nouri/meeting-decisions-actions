@@ -3,6 +3,7 @@ import type { PrismaClient } from "./generated/prisma/client.ts";
 import { hideInternalErrors } from "./routes/errors.ts";
 import { healthRoutes } from "./routes/health.ts";
 import { meetingRoutes } from "./routes/meetings.ts";
+import { resultRoutes } from "./routes/results.ts";
 import { userRoutes } from "./routes/users.ts";
 
 /** Puts the routes together. commands/server.ts starts it. */
@@ -12,5 +13,6 @@ export function buildApp(database: PrismaClient) {
   healthRoutes(app);
   userRoutes(app, database);
   meetingRoutes(app, database);
+  resultRoutes(app, database);
   return app;
 }
