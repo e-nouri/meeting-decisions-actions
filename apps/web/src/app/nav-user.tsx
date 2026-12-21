@@ -1,7 +1,8 @@
 import { ChevronsUpDownIcon, UsersIcon } from "lucide-react";
 import { useNavigate } from "react-router";
+import { FakeAvatar } from "@/app/fake-avatar";
 import { Path } from "@/app/navigation";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,10 +34,8 @@ export function NavUser({ user, onChangeUser }: NavUserProps) {
               size="lg"
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              <Avatar className="size-8 rounded-lg after:rounded-lg">
-                <AvatarFallback className="rounded-lg bg-sidebar-accent text-sidebar-accent-foreground">
-                  {user.name.charAt(0)}
-                </AvatarFallback>
+              <Avatar className="size-8 overflow-hidden rounded-lg after:rounded-lg">
+                <FakeAvatar id={user.id} />
               </Avatar>
               <span className="grid flex-1 text-left leading-tight">
                 <span className="truncate text-sm font-medium">{user.name}</span>
