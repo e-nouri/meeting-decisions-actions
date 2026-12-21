@@ -12,3 +12,9 @@ export type MeetingSummary = {
   owner: string;
   access: MeetingAccess;
 };
+
+export type MeetingDetails = MeetingSummary & {
+  languages: string[];
+  participants: { id: string; name: string; title: string }[];
+  externalParticipants: { name: string; company: string; title: string }[];
+};
