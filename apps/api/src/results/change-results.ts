@@ -1,5 +1,6 @@
+import { record } from "../audit/journal.ts";
 import { forOrganization } from "../database/client.ts";
-import { type Prisma, type PrismaClient, ResultOrigin, ResultStatus } from "../generated/prisma/client.ts";
+import { AuditAction, type Prisma, type PrismaClient, ResultOrigin, ResultStatus } from "../generated/prisma/client.ts";
 import { canReadTranscript } from "../meetings/access.ts";
 import type { NewResult, ResultChange, ResultItem } from "../types/results.ts";
 import type { CurrentUser } from "../types/users.ts";
@@ -40,6 +41,7 @@ export function addResult(
       },
       include: withDetails,
     });
+    await record(transaction, user, AuditAction.added, { meetingId, resultId: row.id });
     return toResultItem(row, user.id);
   });
 }
@@ -65,6 +67,9 @@ export function changeResult(
     if (ownerId !== undefined) Object.assign(data, { ownerId, ownerName: null });
     if (dueDate !== undefined) data.dueDate = toDate(dueDate);
     if (done !== undefined) data.doneAt = done ? new Date() : null;
-    return toResultItem(await transaction.result.update({ where: { id }, data, include: withDetails }), user.id);
+    const row = await transaction.result.update({ where: { id }, data, include: withDetails });
+    const action = status === ResultStatus.rejected ? AuditAction.removed : AuditAction.corrected;
+    await record(transaction, user, action, { meetingId: row.meetingId, resultId: id });
+    return toResultItem(row, user.id);
   });
 }

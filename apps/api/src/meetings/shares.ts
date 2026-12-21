@@ -1,5 +1,6 @@
+import { record } from "../audit/journal.ts";
 import { forOrganization } from "../database/client.ts";
-import type { Prisma, PrismaClient } from "../generated/prisma/client.ts";
+import { AuditAction, type Prisma, type PrismaClient } from "../generated/prisma/client.ts";
 import type { Colleague } from "../types/meetings.ts";
 import type { CurrentUser } from "../types/users.ts";
 
@@ -43,6 +44,8 @@ export function setShare(
     const share = { meetingId, userId: colleagueId, organizationId: user.organizationId };
     if (shared) await transaction.meetingShare.createMany({ data: [share], skipDuplicates: true });
     else await transaction.meetingShare.deleteMany({ where: share });
+    const action = shared ? AuditAction.shared : AuditAction.share_stopped;
+    await record(transaction, user, action, { meetingId, colleagueId });
     return true;
   });
 }

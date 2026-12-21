@@ -7,8 +7,8 @@ import { ApiRoute } from "../types/api.ts";
 import { MeetingsQuery } from "../types/meetings.ts";
 import { PageQuery } from "../types/page.ts";
 import { requireUser } from "./current-user.ts";
-import { notFound } from "./errors.ts";
 import { parseQuery } from "./query.ts";
+import { refuse } from "./refuse.ts";
 
 type OneMeeting = { Params: { meetingId: string } };
 
@@ -21,7 +21,7 @@ export function meetingRoutes(app: FastifyInstance, database: PrismaClient) {
   app.get<OneMeeting>(ApiRoute.Meeting, async (request) => {
     const user = await requireUser(database, request);
     const meeting = await findMeeting(database, user, request.params.meetingId);
-    if (!meeting) throw notFound();
+    if (!meeting) throw await refuse(database, user, { meetingId: request.params.meetingId });
     return meeting;
   });
 
@@ -29,7 +29,7 @@ export function meetingRoutes(app: FastifyInstance, database: PrismaClient) {
     const user = await requireUser(database, request);
     const query = parseQuery(PageQuery, request);
     const page = await findTranscript(database, user, request.params.meetingId, query);
-    if (!page) throw notFound();
+    if (!page) throw await refuse(database, user, { meetingId: request.params.meetingId });
     return page;
   });
 }

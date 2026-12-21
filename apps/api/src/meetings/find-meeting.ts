@@ -1,5 +1,6 @@
+import { record } from "../audit/journal.ts";
 import { forOrganization } from "../database/client.ts";
-import type { PrismaClient } from "../generated/prisma/client.ts";
+import { AuditAction, type PrismaClient } from "../generated/prisma/client.ts";
 import type { MeetingDetails } from "../types/meetings.ts";
 import type { CurrentUser } from "../types/users.ts";
 import { accessOf, canOpen } from "./access.ts";
@@ -10,12 +11,14 @@ export async function findMeeting(
   user: CurrentUser,
   id: string,
 ): Promise<MeetingDetails | undefined> {
-  const meeting = await forOrganization(database, user.organizationId, (transaction) =>
-    transaction.meeting.findFirst({
+  const meeting = await forOrganization(database, user.organizationId, async (transaction) => {
+    const found = await transaction.meeting.findFirst({
       where: { id, AND: canOpen(user.id) },
       include: { owner: true, participants: { include: { user: true } } },
-    }),
-  );
+    });
+    if (found) await record(transaction, user, AuditAction.opened, { meetingId: id });
+    return found;
+  });
   if (!meeting) return undefined;
   return {
     id: meeting.id,

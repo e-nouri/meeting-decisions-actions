@@ -44,6 +44,17 @@ enum ResultOrigin {
   person
 }
 
+enum AuditAction {
+  opened
+  extracted
+  added
+  corrected
+  removed
+  shared
+  share_stopped
+  refused
+}
+
 model Organization {
   id       String    @id
   name     String
@@ -184,4 +195,21 @@ model Result {
   @@index([meetingId])
   @@index([ownerId])
   @@map("results")
+}
+
+// The journal: who did what. The application adds rows and can do nothing else.
+// The ids are not relations: a refused request can name a meeting that does not exist.
+model AuditEvent {
+  id             String      @id @default(dbgenerated("gen_random_uuid()"))
+  organizationId String      @map("organization_id")
+  userId         String      @map("user_id")
+  action         AuditAction
+  meetingId      String?     @map("meeting_id")
+  resultId       String?     @map("result_id")
+  // The person who received the meeting.
+  colleagueId    String?     @map("colleague_id")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([organizationId, createdAt])
+  @@map("audit_events")
 }
