@@ -56,6 +56,7 @@ podman compose stop
 | Document | Contents |
 | --- | --- |
 | [Take-home exercise](docs/take-home-exercise.md) | the text of the exercise |
+| [Features](docs/FEATURES.md) | what the application does |
 | [Architecture](docs/ARCHITECTURE.md) | the blocks and how they connect |
 | [Decisions](docs/DECISIONS.md) | the important decisions and their reasons |
 | [Deployment](docs/DEPLOYMENT.md) | on premise, cloud or SaaS |
