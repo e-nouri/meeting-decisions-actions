@@ -51,6 +51,18 @@ This version uses small models on one computer. They miss some results and they 
 - **CI:** once the tests are in place, every change runs them, starting with the protection tests. Hooks can be skipped; CI cannot, so it decides what gets merged.
 - **Reports:** CI publishes the test results and the coverage of each change. Coverage shows what nobody tested; it does not prove that the tests are good.
 
+## To scale: replace pg-boss, and scale each part alone
+
+pg-boss is not the correct choice for production. It was fast to set up, because we already have PostgreSQL. But the queue and the data share one database, so the load of the jobs slows the reads of the users.
+
+- **Event system:** move the jobs to a scalable event system, such as Valkey (the open fork of Redis). The queue no longer uses the database of the application.
+- **Workers:** extract the worker into its own service. The number of workers follows the length of the queue.
+- **Why this fits us:** the load of meetings is predictable. It peaks on Mondays, at the beginning of the week, and during working hours. We can add workers before a peak and remove them after it.
+- **API:** the API scales alone, on the number of requests. It does not follow the workers.
+- **Frontend:** serve the frontend as static files, for example from a CDN. It needs no server of its own.
+- **Database:** the API reads much more than it writes. Separate the reads from the writes: the API reads from replicas, and the writes go to the primary.
+- **Writes:** most of the writes come from the workers. The capacity for writes must follow the number of workers, or the database becomes the limit when the workers scale up.
+
 ## When ingestion becomes a chain: Temporal
 
 - **When:** one job is enough while we only extract. We switch when a meeting goes through audio, transcription, extraction, then notification.
