@@ -1,0 +1,60 @@
+// Who can start an extraction, and when. It needs the real database:
+//   podman compose exec api node --test tests/routes/start-extraction.test.ts
+import assert from "node:assert/strict";
+import { after, before, describe, test } from "node:test";
+import { buildApp } from "../../src/app.ts";
+import { forOrganization, openDatabase } from "../../src/database/client.ts";
+import { ExtractionStatus, type Prisma } from "../../src/generated/prisma/client.ts";
+import { USER_HEADER } from "../../src/types/api.ts";
+import type { ExtractionState } from "../../src/types/results.ts";
+
+const url = process.env.DATABASE_URL;
+const organizationId = "org-trois-rivieres";
+const meetingId = "m-009";
+const owner = "u-204";
+const receiver = "u-207";
+
+describe("who can start an extraction", { skip: url ? false : "DATABASE_URL is not set" }, () => {
+  const database = openDatabase(url ?? "", 2);
+  const inOrganization = <T>(run: (transaction: Prisma.TransactionClient) => Promise<T>) =>
+    forOrganization(database, organizationId, run);
+  const setState = (data: Prisma.ExtractionUpdateInput) =>
+    inOrganization((transaction) => transaction.extraction.update({ where: { meetingId }, data }));
+  const start = (userId: string) =>
+    buildApp(database).inject({
+      method: "POST",
+      url: `/meetings/${meetingId}/extraction`,
+      headers: { [USER_HEADER]: userId },
+    });
+
+  let first: Prisma.ExtractionUpdateInput;
+  before(async () => {
+    const { status, model, failure, inputTokens, outputTokens } = await inOrganization((transaction) =>
+      transaction.extraction.findUniqueOrThrow({ where: { meetingId } }),
+    );
+    first = { status, model, failure, inputTokens, outputTokens };
+  });
+  after(async () => {
+    await setState(first);
+    await database.$disconnect();
+  });
+
+  test("the owner starts a failed extraction again", async () => {
+    await setState({ status: ExtractionStatus.failed, failure: "test" });
+    const answer = await start(owner);
+    assert.equal(answer.statusCode, 202);
+    const { extraction } = answer.json<{ extraction: ExtractionState }>();
+    assert.deepEqual([extraction.status, extraction.failure], [ExtractionStatus.queued, null]);
+  });
+
+  test("a finished or active extraction does not start again", async () => {
+    for (const status of [ExtractionStatus.done, ExtractionStatus.running]) {
+      await setState({ status });
+      assert.equal((await start(owner)).json<{ extraction: ExtractionState }>().extraction.status, status);
+    }
+  });
+
+  test("a person who only received the meeting, or cannot open it, cannot start it", async () => {
+    for (const userId of [receiver, "u-101"]) assert.equal((await start(userId)).statusCode, 404);
+  });
+});
