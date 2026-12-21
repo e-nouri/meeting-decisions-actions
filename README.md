@@ -2,7 +2,7 @@
 
 This application reads meeting transcripts. It finds the decisions and the actions, and shows them only to the persons who can open the meeting.
 
-**Status:** the services start and the database is ready. The extraction and the screens are not written yet.
+**Status:** the application works: the screens, the access rules and the extraction. The extraction needs LM Studio with two models: see [the setup](docs/NOTES_FOR_REVIEW.md). Without LM Studio, you can use everything else.
 
 ## Before you start
 
@@ -71,6 +71,7 @@ podman compose stop
 | [Deployment](docs/DEPLOYMENT.md) | on premise, cloud or SaaS |
 | [Protection specs](tests/PROTECTION.md) | the access rules that we must test |
 | [AI usage](docs/AI_USAGE.md) | the tools, the rules for agents, and a mistake of an agent |
+| [Prompt](docs/PROMPT.md) | how we wrote and tested the prompt, and its limits |
 | [Cost](docs/COST.md) | the tokens, the cost of the AI, and why we host the models |
 | [Next](docs/NEXT.md) | the next steps and their reasons |
 | [Notes for review](docs/NOTES_FOR_REVIEW.md) | the points to discuss |
