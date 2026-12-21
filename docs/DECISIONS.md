@@ -18,6 +18,14 @@
 - **What:** backend, frontend and shared code live in one repository.
 - **Why:** with one language, both sides share the same schemas and types. A change to the API and to the screen that uses it is checked together.
 
+## PostgreSQL with Prisma
+
+- **Why PostgreSQL:** it has row-level security. The database itself refuses to return the rows of another organization, even if a developer or an agent forgets the filter in a query.
+- **Two barriers:** row-level security separates the organizations. Inside an organization, the backend decides who can open which meeting.
+- **Why not SQLite:** it has no row-level security, so isolation would depend only on our code. It also allows one write at a time and lives in one file, which does not fit several servers or a SaaS.
+- **Why Prisma:** typed queries and versioned migrations.
+- **Trade-off:** one more container. Prisma does not manage row-level security, so we write the policies in SQL inside the migrations, and each request must tell the database which organization it is for.
+
 ## LiteLLM proxy between the app and the models
 
 - **What:** the code only knows an alias, such as `extract`. LiteLLM maps it to the real model.
