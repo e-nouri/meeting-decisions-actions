@@ -1,7 +1,7 @@
 import Fastify from "fastify";
 import type { PrismaClient } from "./generated/prisma/client.ts";
 import { ApiRoute } from "./types/api.ts";
-import { listLoginUsers } from "./users.ts";
+import { listLoginUsers } from "./users/login-users.ts";
 
 export function buildApp(database: PrismaClient) {
   const app = Fastify();
