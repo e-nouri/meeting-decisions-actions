@@ -11,6 +11,7 @@ import { Confidence, DueDate, Owner, ResultWithQuote } from "@/results/cells";
 import { ExtractionSummary } from "@/results/extraction-summary";
 import { ResultControls } from "@/results/result-controls";
 import { ResultDialog } from "@/results/result-dialog";
+import { StartExtraction } from "@/results/start-extraction";
 import { isActive, type Result, ResultKind, useExtraction, useMeetingResults } from "@/results/results";
 
 type OpenQuote = (position: number) => void;
@@ -24,7 +25,12 @@ export function MeetingResults({ meeting, onOpenQuote }: MeetingResultsProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <ExtractionSummary extraction={extraction} isError={isError} />
+      <div className="flex flex-wrap items-center gap-3">
+        <ExtractionSummary extraction={extraction} isError={isError} />
+        {data && meeting.access !== MeetingAccess.Shared && (
+          <StartExtraction meetingId={meeting.id} extraction={extraction} />
+        )}
+      </div>
       {!isActive(extraction) && (
         <>
           <ResultGrid {...props} kind={ResultKind.Decision} title="Decisions" emptyText="No decision in this meeting." />

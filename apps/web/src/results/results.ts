@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ApiPath, ApiRoute, callApi } from "@/app/api";
 import type { GridState, Page } from "@/components/data-grid/grid-state";
 import { readUserId } from "@/login/current-user-id";
@@ -69,6 +69,16 @@ export function useExtraction(meetingId: string) {
     queryKey: [readUserId(), path],
     queryFn: ({ signal }) => callApi<{ extraction: Extraction | null }>(path, { signal }),
     refetchInterval: ({ state }) => (isActive(state.data?.extraction) ? 2_000 : false),
+  });
+}
+
+/** Asks for an extraction. The answer is the new state, so the page starts to follow it at once. */
+export function useStartExtraction(meetingId: string) {
+  const client = useQueryClient();
+  const path = `${meetingPath(meetingId)}/extraction` as const;
+  return useMutation({
+    mutationFn: () => callApi<{ extraction: Extraction | null }>(path, { method: "POST" }),
+    onSuccess: (state) => client.setQueryData([readUserId(), path], state),
   });
 }
 
