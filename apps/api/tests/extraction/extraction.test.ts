@@ -34,7 +34,7 @@ describe("the extraction", { skip: url ? false : "DATABASE_URL is not set" }, ()
           { probability, probabilities: Object.fromEntries(Object.keys(criteria).map((label) => [label, probability])) },
         ]),
       );
-      return { answers, tokens: { input: 5, output: 0 } };
+      return { answers, tokens: { input: 5, output: 0, cost: 0 } };
     };
     return { judge, calls: () => calls };
   }
@@ -45,7 +45,7 @@ describe("the extraction", { skip: url ? false : "DATABASE_URL is not set" }, ()
     const extract = async () => {
       const answer = answers[calls++];
       if (!answer || answer instanceof Error) throw answer ?? new Error("One call too many");
-      return { value: { decisions: [], actions: [], ...answer }, tokens: { input: 100, output: 10 } };
+      return { value: { decisions: [], actions: [], ...answer }, tokens: { input: 100, output: 10, cost: 0.002 } };
     };
     return { models: { extract, judge: fakeJudge().judge } as unknown as Models, calls: () => calls };
   }
@@ -53,11 +53,11 @@ describe("the extraction", { skip: url ? false : "DATABASE_URL is not set" }, ()
 
   let first: Prisma.ExtractionUpdateInput;
   before(async () => {
-    const { status, model, partCount, inputTokens, outputTokens } = (await state())!;
-    first = { status, model, partCount, inputTokens, outputTokens };
+    const { status, model, partCount, inputTokens, outputTokens, costUsd } = (await state())!;
+    first = { status, model, partCount, inputTokens, outputTokens, costUsd };
     assert.deepEqual(await results(), [], "m-008 has nothing to extract: this test must not remove real results");
     await inOrganization((transaction) =>
-      transaction.extraction.update({ where: { meetingId }, data: { status: "queued", inputTokens: 0, outputTokens: 0 } }),
+      transaction.extraction.update({ where: { meetingId }, data: { status: "queued", inputTokens: 0, outputTokens: 0, costUsd: 0 } }),
     );
   });
   after(async () => {
@@ -68,7 +68,7 @@ describe("the extraction", { skip: url ? false : "DATABASE_URL is not set" }, ()
     await database.$disconnect();
   });
 
-  test("the results wait for a person, with a quote of the transcript and the tokens", async () => {
+  test("the results wait for a person, with a quote of the transcript, the tokens and the cost", async () => {
     const action = { turn: 2, text: "Rappeler", owner: "Yann Le Goff", dateWords: null, dueDate: null };
     const { models } = fakeModels({ decisions: [decision(1, "Un"), decision(999, "Inventée")], actions: [action] });
     await runExtraction(database, models, job);
@@ -76,8 +76,8 @@ describe("the extraction", { skip: url ? false : "DATABASE_URL is not set" }, ()
     assert.deepEqual(rows.map(({ kind, status, ownerId }) => [kind, status, ownerId]), [["decision", "waiting", null], ["action", "waiting", yann]]);
     const turn = await inOrganization((transaction) => transaction.turn.findFirst({ where: { meetingId, position: 1 } }));
     assert.equal(rows[0]?.quote, turn?.text);
-    const { status, inputTokens, outputTokens, parts } = (await state())!;
-    assert.deepEqual([status, inputTokens, outputTokens, parts], ["done", 100, 10, []]);
+    const { status, inputTokens, outputTokens, costUsd, parts } = (await state())!;
+    assert.deepEqual([status, inputTokens, outputTokens, costUsd?.toNumber(), parts], ["done", 100, 10, 0.002, []]);
   });
 
   test("only what Clef is sure of is approved, and an action without an owner always waits", async () => {

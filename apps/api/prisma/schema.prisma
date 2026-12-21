@@ -156,6 +156,8 @@ model Extraction {
   model          String?
   inputTokens    Int              @default(0) @map("input_tokens")
   outputTokens   Int              @default(0) @map("output_tokens")
+  // From LiteLLM. Null if it does not know the price of a call.
+  costUsd        Decimal?         @default(0) @map("cost_usd") @db.Decimal(14, 8)
   // How many parts the transcript has. 0 until the worker knows it.
   partCount      Int              @default(0) @map("part_count")
   // A short reason, never the text of the transcript or the answer of the model.

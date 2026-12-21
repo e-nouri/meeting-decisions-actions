@@ -8,8 +8,9 @@ import {
   ResultStatus,
 } from "../generated/prisma/client.ts";
 import { ModelError, type Models } from "../models/client.ts";
+import { addTokens, noTokens } from "../models/tokens.ts";
 import { answerSchema, type Found, Judged, type MeetingContext } from "../types/extraction.ts";
-import { Model } from "../types/models.ts";
+import { Model, type Tokens } from "../types/models.ts";
 import type { ExtractJob } from "../types/queue.ts";
 import { MINIMUM_CONFIDENCE } from "../types/results.ts";
 import { checkAnswer } from "./check.ts";
@@ -33,24 +34,29 @@ export async function runExtraction(database: PrismaClient, models: Models, job:
   for (const [position, part] of parts.entries()) {
     if (saved.has(position)) continue;
     // No transaction here: a model call can take minutes.
-    const { value, tokens } = await models.extract({
+    const { value, tokens: extractTokens } = await models.extract({
       instructions: instructionsFor(context),
       text: textOf(part),
       schema: answerSchema(context.people),
     });
+    let tokens = extractTokens;
     const found: Judged[] = [];
     for (const result of checkAnswer(value, part, context)) {
-      const { confidence, input, output } = await judge(result, part);
+      const { confidence, tokens: judgeTokens } = await judge(result, part);
       found.push({ ...result, confidence });
-      tokens.input += input;
-      tokens.output += output;
+      tokens = addTokens(tokens, judgeTokens);
     }
     saved.set(position, found);
     await inOrganization(async (transaction) => {
       await transaction.extractionPart.create({ data: { meetingId, organizationId, position, found } });
       await transaction.extraction.update({
         where: { meetingId },
-        data: { inputTokens: { increment: tokens.input }, outputTokens: { increment: tokens.output } },
+        data: {
+          inputTokens: { increment: tokens.input },
+          outputTokens: { increment: tokens.output },
+          // In SQL, null plus a number stays null.
+          costUsd: tokens.cost === null ? null : { increment: tokens.cost },
+        },
       });
     });
   }
@@ -61,12 +67,11 @@ export async function runExtraction(database: PrismaClient, models: Models, job:
 /** Clef can be off: then the results wait for a person, and the extraction does not fail. We do not ask it again in this run. */
 function openJudge(models: Models, context: MeetingContext) {
   let isOff = false;
-  const noAnswer = { confidence: null, input: 0, output: 0 };
-  return async (found: Found, part: Part): Promise<{ confidence: number | null; input: number; output: number }> => {
+  const noAnswer = { confidence: null, tokens: noTokens };
+  return async (found: Found, part: Part): Promise<{ confidence: number | null; tokens: Tokens }> => {
     if (isOff) return noAnswer;
     try {
-      const { confidence, tokens } = await judgeResult(models, found, part, context);
-      return { confidence, ...tokens };
+      return await judgeResult(models, found, part, context);
     } catch (error) {
       if (!(error instanceof ModelError)) throw error;
       console.error(`Clef does not answer, the results wait for a person: ${error.message}`);

@@ -19,14 +19,14 @@ const gate = {
 } as const;
 
 /** A LiteLLM that gives one fixed answer and keeps the last request. No model runs. */
-async function fakeLiteLLM(t: TestContext, answer: unknown, options: { status?: number; silent?: boolean } = {}) {
+async function fakeLiteLLM(t: TestContext, answer: unknown, options: { status?: number; silent?: boolean; cost?: string } = {}) {
   const seen: { path?: string; key?: string; body?: any; calls: number } = { calls: 0 };
   const server = createServer(async (request, response) => {
     let body = "";
     for await (const chunk of request) body += chunk;
     Object.assign(seen, { calls: seen.calls + 1, path: request.url, key: request.headers.authorization, body: JSON.parse(body) });
     if (options.silent) return;
-    response.writeHead(options.status ?? 200, { "content-type": "application/json" }).end(typeof answer === "string" ? answer : JSON.stringify(answer));
+    response.writeHead(options.status ?? 200, { "content-type": "application/json", ...(options.cost && { "x-litellm-response-cost": options.cost }) }).end(typeof answer === "string" ? answer : JSON.stringify(answer));
   });
   await new Promise<void>((ready) => server.listen(0, "127.0.0.1", ready));
   t.after(() => {
@@ -51,7 +51,7 @@ test("extract sends the schema to the extract model and gives the value and the 
   const { seen, models } = await fakeLiteLLM(t, chat('{"actions":["Call Paul"]}'));
   assert.deepEqual(await models.extract(extraction), {
     value: { actions: ["Call Paul"] },
-    tokens: { input: 100, output: 20 },
+    tokens: { input: 100, output: 20, cost: null },
   });
   assert.equal(seen.path, ModelRoute.Chat);
   assert.equal(seen.key, "Bearer test-key");
@@ -73,7 +73,7 @@ test("judge sends the questions to the judge model and gives the probabilities",
   const { answers, tokens } = await models.judge(gate);
   assert.equal(answers.committed.probability, 0.9);
   assert.equal(answers.owner.choice, "lea");
-  assert.deepEqual(tokens, { input: 50, output: 2 });
+  assert.deepEqual(tokens, { input: 50, output: 2, cost: null });
   assert.equal(seen.path, ModelRoute.SystemOne);
   // "noul" is the word of the System One API for a yes or no question.
   const { committed, owner } = gate.questions;
@@ -135,4 +135,14 @@ test("judge refuses a missing answer and a label that we did not give", async (t
 test("a LiteLLM that is off gives a ModelError", async () => {
   const models = openModels({ url: "http://127.0.0.1:1", key: "test-key" });
   await assert.rejects(models.judge(gate), { failure: ModelFailure.Unavailable });
+});
+
+test("the cost comes from LiteLLM, and zero is not the same as not known", async (t) => {
+  for (const [header, cost] of [["0.00045", 0.00045], ["0.0", 0], [undefined, null]] as const) {
+    const options = header === undefined ? {} : { cost: header };
+    const clairic = await fakeLiteLLM(t, chat('{"actions":[]}'), options);
+    assert.equal((await clairic.models.extract(extraction)).tokens.cost, cost);
+    const clef = await fakeLiteLLM(t, judged(lea), options);
+    assert.equal((await clef.models.judge(gate)).tokens.cost, cost);
+  }
 });

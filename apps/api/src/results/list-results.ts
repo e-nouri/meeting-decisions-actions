@@ -74,6 +74,7 @@ export async function findExtraction(
             model: true,
             inputTokens: true,
             outputTokens: true,
+            costUsd: true,
             failure: true,
             updatedAt: true,
             partCount: true,
@@ -84,8 +85,8 @@ export async function findExtraction(
     }),
   );
   if (!meeting?.extraction) return meeting ? { extraction: null } : undefined;
-  const { _count, partCount, ...extraction } = meeting.extraction;
+  const { _count, partCount, costUsd, ...extraction } = meeting.extraction;
   // The saved parts go away at the end of the extraction.
   const done = extraction.status === ExtractionStatus.done ? partCount : _count.parts;
-  return { extraction: { ...extraction, parts: { done, total: partCount } } };
+  return { extraction: { ...extraction, cost: costUsd?.toNumber() ?? null, parts: { done, total: partCount } } };
 }

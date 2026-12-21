@@ -67,7 +67,7 @@ export function openModels(options: { url: string; key: string; timeoutMs?: numb
         });
         // A cut answer can lose results and still look correct.
         if (result.finishReason !== "stop") throw new ModelError(ModelRoute.Chat, ModelFailure.Incomplete);
-        return { value: result.output as T, tokens: countTokens(ModelRoute.Chat, result.usage) };
+        return { value: result.output as T, tokens: countTokens(ModelRoute.Chat, result) };
       });
     },
 
@@ -75,18 +75,25 @@ export function openModels(options: { url: string; key: string; timeoutMs?: numb
     async judge<const Q extends Questions>({ state, questions }: JudgeRequest<Q>): Promise<Judgement<Q>> {
       return withoutTranscript(ModelRoute.SystemOne, async () => {
         const result = await decide({ ...limits(), model: systemOne.decisionModel(Model.Judge), state, questions });
-        return { answers: result.answers, tokens: countTokens(ModelRoute.SystemOne, result.usage) };
+        return { answers: result.answers, tokens: countTokens(ModelRoute.SystemOne, result) };
       });
     },
   };
 }
 
-type Usage = { inputTokens: number | undefined; outputTokens: number | undefined };
+/** LiteLLM calculates the cost from the price of the model. Without a price, it does not send this header. */
+const COST_HEADER = "x-litellm-response-cost";
+
+type Answer = {
+  usage: { inputTokens: number | undefined; outputTokens: number | undefined };
+  response: { headers?: Record<string, string> | undefined };
+};
 
 /** We show the tokens to the user, so an answer without them is not complete. */
-function countTokens(route: ModelRoute, { inputTokens, outputTokens }: Usage): Tokens {
+function countTokens(route: ModelRoute, { usage: { inputTokens, outputTokens }, response }: Answer): Tokens {
   if (inputTokens === undefined || outputTokens === undefined) throw new ModelError(route, ModelFailure.WrongShape);
-  return { input: inputTokens, output: outputTokens };
+  const cost = Number(response.headers?.[COST_HEADER] ?? Number.NaN);
+  return { input: inputTokens, output: outputTokens, cost: Number.isFinite(cost) ? cost : null };
 }
 
 /** Replaces each error of the AI SDK. Do not add the first error as the "cause": the logs would print it. */

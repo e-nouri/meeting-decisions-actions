@@ -1,5 +1,6 @@
 import { ResultKind } from "../generated/prisma/client.ts";
 import type { Models } from "../models/client.ts";
+import { addTokens } from "../models/tokens.ts";
 import type { Found, MeetingContext, TurnText } from "../types/extraction.ts";
 import { QuestionType, type Tokens } from "../types/models.ts";
 import { toText } from "./prompt.ts";
@@ -62,7 +63,7 @@ export async function judgeResult(
   const owner = probabilities[`person${people.indexOf(found.owner) + 1}`] ?? 0;
   return {
     confidence: Math.min(task.isTrue.probability, owner),
-    tokens: { input: tokens.input + more.input, output: tokens.output + more.output },
+    tokens: addTokens(tokens, more),
   };
 }
 

@@ -15,14 +15,14 @@ function fakeClef() {
   const judge = async ({ state }: { state: string }) => {
     states.push(state);
     const answers = { isTrue: { probability: 0.9 }, owner: { probabilities: { person1: 0.6, person2: 0.3, nobody: 0.1 } } };
-    return { answers, tokens: { input: 10, output: 0 } };
+    return { answers, tokens: { input: 10, output: 0, cost: 0.5 } };
   };
   return { models: { judge } as unknown as Models, states };
 }
 
 test("the confidence of an action is its weakest answer: the task or the owner", async () => {
   const judged = await judgeResult(fakeClef().models, action, { before: [], turns }, context);
-  assert.deepEqual(judged, { confidence: 0.3, tokens: { input: 20, output: 0 } });
+  assert.deepEqual(judged, { confidence: 0.3, tokens: { input: 20, output: 0, cost: 1 } });
 });
 
 test("a decision, or an action without an owner, needs one call", async () => {

@@ -20,7 +20,8 @@ export const ModelFailure = {
 } as const;
 export type ModelFailure = EnumOf<typeof ModelFailure>;
 
-export type Tokens = { input: number; output: number };
+/** The tokens of a call, and their cost in US dollars. The cost is null if LiteLLM does not know the price. */
+export type Tokens = { input: number; output: number; cost: number | null };
 
 export type ExtractRequest<T> = { instructions: string; text: string; schema: z.ZodType<T> };
 export type Extraction<T> = { value: T; tokens: Tokens };

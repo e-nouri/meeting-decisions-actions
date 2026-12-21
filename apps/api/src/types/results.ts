@@ -10,6 +10,8 @@ export type ExtractionState = {
   model: string | null;
   inputTokens: number;
   outputTokens: number;
+  /** In US dollars. Null if LiteLLM does not know the price. */
+  cost: number | null;
   failure: string | null;
   updatedAt: Date;
   /** The progress. The total is 0 until the worker starts. */
