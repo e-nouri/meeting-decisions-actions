@@ -70,3 +70,12 @@
 - **Why:** there is one developer and no CI. A pull request would have nobody to review it and no checks to run.
 - **Instead:** one change per commit, directly on `main`. Each commit can be read, debugged, reverted or cherry-picked on its own. Types and tests run locally before a commit.
 - **When this changes:** with a second developer, or once CI is in place. See [Next](NEXT.md).
+
+## An audit journal, to prepare for enterprise clients
+
+Large clients ask for GDPR, SOC 2 and ISO 27001. Code alone does not give a certification, but the application must be able to prove who did what.
+
+- **What:** a table in PostgreSQL records who opened, extracted, corrected or shared a meeting, when, and if we allowed or refused it.
+- **Rules:** the application can add a row, but it cannot change or delete one. A row contains only identifiers, never the content of a meeting.
+- **Why not OpenTelemetry:** traces help us find what is slow or broken. They can be incomplete, and we delete them after some days. The journal must be complete, and we keep it.
+- **Not covered here:** how long we keep the data, how a person gets their data deleted, access reviews, backups, and incidents. A real product needs a rule for each one.
