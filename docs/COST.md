@@ -49,6 +49,14 @@ The structure is always the same, but the values can be wrong. A small model als
 
 - We extract a meeting once and keep the result. To open a page never calls the model.
 - A retry does not send again the parts that are saved.
-- The page of the meeting shows the tokens used.
+- The page of the meeting shows the tokens used and their cost.
 
-**Next:** LiteLLM can return the [cost of each call](https://docs.litellm.ai/docs/proxy/response_headers) with its answer, when we [set a price for our model](https://docs.litellm.ai/docs/proxy/custom_pricing). We can save it next to the tokens. Budgets for each client need a database behind LiteLLM.
+## Where the cost comes from
+
+LiteLLM calculates the [cost of each call](https://docs.litellm.ai/docs/proxy/response_headers) and returns it with the answer. We add the costs of a meeting and save the total with the tokens.
+
+- **With LM Studio, the cost is zero,** because nobody charges for a token. We set this price in `infra/litellm/config.yaml`. It does not include the machine.
+- **With a provider that charges,** the real cost appears. Only the config changes.
+- **If the price is not known,** the page says it. It does not show zero.
+
+**Next:** a budget for each client. It needs a database behind LiteLLM.
