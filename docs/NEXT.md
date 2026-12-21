@@ -12,6 +12,15 @@
   2. The OpenTelemetry Collector checks again. It keeps only the fields on an allow list, and masks patterns such as emails and phone numbers.
 - **Limit:** patterns do not catch names or medical details in free text. This is why the first layer matters most.
 
+## Better results: an agent loop, or a stronger model
+
+This version uses small models on one computer. They miss some results and they make mistakes. There are two ways to improve this.
+
+- **An agent loop:** the model does the work several times. It extracts, checks its own results against the transcript, looks for what is missing, and corrects. The loop stops after a fixed number of turns, or when nothing changes.
+- **The trade-off of the loop:** it uses more tokens and more time. But the tokens of a small model are cheap, so several passes can cost less than one pass of a large model. The evals must prove it.
+- **Bring your own model (BYOM):** we use the model that the environment of the client already provides, for example in their cloud. LiteLLM makes this a change of configuration. We run the evals again before we change.
+- **Why not now:** lack of time. A good loop needs a full harness: limits, evals and traces. This version makes one pass on each part of the transcript, and a person checks the results.
+
 ## Then: analytics and error reporting in the frontend
 
 - **Error reporting:** know when a screen breaks for a user, with the release and the steps that led to it.
