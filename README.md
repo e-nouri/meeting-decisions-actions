@@ -67,7 +67,8 @@ podman compose stop
 | [Take-home exercise](docs/take-home-exercise.md) | the text of the exercise |
 | [Features](docs/FEATURES.md) | what the application does |
 | [Architecture](docs/ARCHITECTURE.md) | the blocks and how they connect |
-| [Decisions](docs/DECISIONS.md) | the important decisions and their reasons |
+| [Decisions](docs/DECISIONS.md) | the most important decisions and their reasons, in one page |
+| [All the decisions](docs/DECISIONS_DETAILS.md) | each decision with its details |
 | [Deployment](docs/DEPLOYMENT.md) | on premise, cloud or SaaS |
 | [Protection specs](tests/PROTECTION.md) | the access rules that we must test |
 | [AI usage](docs/AI_USAGE.md) | the tools, the rules for agents, and a mistake of an agent |

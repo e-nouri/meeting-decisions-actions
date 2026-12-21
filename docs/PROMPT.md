@@ -57,4 +57,4 @@ This is why a result that is not sure waits for the approval of a person.
 
 We do not have the time to improve the prompt more, so we use version 4, the best one that we tested. Version 3 found one more action, but a wrong date is worse than a missing action: the user believes it.
 
-**The limit of this test:** we changed the prompt and measured it on the same meetings, one time for each version. The numbers can be too good, and a difference of one result means nothing. The next step is the evals of [Decisions](DECISIONS.md): a script, three runs for each meeting, and meetings that we did not use to write the prompt.
+**The limit of this test:** we changed the prompt and measured it on the same meetings, one time for each version. The numbers can be too good, and a difference of one result means nothing. The next step is the evals of [All the decisions](DECISIONS_DETAILS.md): a script, three runs for each meeting, and meetings that we did not use to write the prompt.
