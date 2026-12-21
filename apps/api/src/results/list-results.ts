@@ -1,5 +1,5 @@
 import { forOrganization } from "../database/client.ts";
-import { type Prisma, type PrismaClient, ResultKind } from "../generated/prisma/client.ts";
+import { ExtractionStatus, type Prisma, type PrismaClient, ResultKind } from "../generated/prisma/client.ts";
 import { canOpen } from "../meetings/access.ts";
 import { type Page, type PageQuery, toRange } from "../types/page.ts";
 import type { ExtractionState, MeetingResultsQuery, ResultItem, ResultsQuery } from "../types/results.ts";
@@ -76,10 +76,16 @@ export async function findExtraction(
             outputTokens: true,
             failure: true,
             updatedAt: true,
+            partCount: true,
+            _count: { select: { parts: true } },
           },
         },
       },
     }),
   );
-  return meeting ?? undefined;
+  if (!meeting?.extraction) return meeting ? { extraction: null } : undefined;
+  const { _count, partCount, ...extraction } = meeting.extraction;
+  // The saved parts go away at the end of the extraction.
+  const done = extraction.status === ExtractionStatus.done ? partCount : _count.parts;
+  return { extraction: { ...extraction, parts: { done, total: partCount } } };
 }

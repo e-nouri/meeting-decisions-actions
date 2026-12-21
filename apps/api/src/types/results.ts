@@ -12,6 +12,8 @@ export type ExtractionState = {
   outputTokens: number;
   failure: string | null;
   updatedAt: Date;
+  /** The progress. The total is 0 until the worker starts. */
+  parts: { done: number; total: number };
 };
 
 export type ResultItem = {
