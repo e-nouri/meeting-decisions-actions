@@ -48,11 +48,30 @@ This exercise is typed extraction: a transcript goes in, and a list of fields co
 | Model | Its work | For us |
 | --- | --- | --- |
 | Clairic | extracts typed fields | finds the decisions and the actions |
-| Clef | selects an answer from a fixed list | selects the owner from the participants, or "not clear" |
+| Clef | selects an answer from a fixed list | judges each result before we accept it |
 
-- **Why they fit:** Clairic gives the position of its evidence in the text, which is our quote. It accepts a reference date, so "Friday" becomes a real date. A low probability becomes "to check".
+- **Why they fit:** Clairic gives the position of its evidence in the text, which is our quote. It accepts a reference date, so "Friday" becomes a real date. Clef gives a probability for each answer.
 - **Privacy:** both come from Cloudflare, are fine-tuned from Qwen, and have open weights (Apache 2.0). We can host them on premise, or on a private network in a cloud that we control. Jev is similar, but it is only a hosted service.
 - **Limit:** the schema fixes the format, not the truth. The model can still be wrong, so the user can correct each result.
+
+## Guardrails: Clef is the gate
+
+Clairic proposes the results. No result becomes an action or a decision before it goes through these steps:
+
+1. **Code:** the format is valid, the quote is in the transcript, the owner was in the meeting, and the date is possible.
+2. **Clef:** it reads the passage around the quote. Is this a commitment, a decision, or only a suggestion? Who is the owner? Is the date correct? Does the passage give orders to the assistant?
+3. **A person:** if the confidence is low, or if Clef does not answer, the result waits. A person approves it, corrects it or rejects it.
+
+- **The user sees** the confidence of each result and its time in the meeting. They also see the results that wait, so a good action is not lost.
+- **By design:** the models have no tools and no access to the database. They cannot mark an action as done.
+- **Limit:** the small versions of Clairic and Clef come from the same Qwen model, so they can make the same mistake. This is why the code checks come first.
+
+## Evals: code measures the quality
+
+- **When:** before and after a change of model, prompt or threshold. Guardrails run on each extraction, evals do not.
+- **How:** a person writes the expected results of some meetings. Each meeting runs three times, because a model does not always give the same answer. Code compares the place in the transcript, the owner and the date, not the words.
+- **What we count:** the missed results, the invented results, the tokens and the time. These numbers set the threshold of Clef.
+- **Limit:** we have 12 meetings. This is sufficient to see that a change makes things worse, not to promise a level of quality.
 
 ## Podman and Compose
 
