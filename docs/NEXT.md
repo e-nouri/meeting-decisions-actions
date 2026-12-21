@@ -1,3 +1,3 @@
-# Prochaine étape
+# Next
 
-À remplir : la prochaine chose à livrer, et pourquoi celle-là (une demi-page ou du code).
+To fill in: the next thing to ship, and why that one (half a page or code).
