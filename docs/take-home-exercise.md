@@ -2,6 +2,28 @@
 
 Translated from the original French.
 
+## Context
+
+Seedext makes an assistant that joins meetings, transcribes them and writes their summary. Our clients, some of them large groups, trust us with sensitive conversations.
+
+## The problem
+
+Our users read the summary once, then the decisions and the actions get lost. Three weeks later, nobody knows who had to do what, or what was decided.
+
+Build an application that brings out the actions and the decisions from the transcripts provided. A user can review them, correct them and share them with their colleagues.
+
+We do not provide a list of features. It is up to you to choose the scope.
+
+## Data provided
+
+The archive `seedext-exercice-data.zip`, attached to this page, contains 12 synthetic transcripts, from 2 minutes to 2 hours, for two fictional organizations. It also contains the files that describe the organizations, users, meetings and participants.
+
+## Constraints
+
+- **Backend and frontend.** The application has an API and a web interface. The stack is free. For information, ours is TypeScript, Fastify, Prisma, PostgreSQL and Next.js, but moving closer to it earns no points.
+- **Two organizations.** A user sees only what their organization and the shares allow them to see. Authentication can be simplified (a user selector is enough); authorization must be real.
+- **Slow and fallible extraction.** Extraction by an LLM takes time and makes mistakes. The interface stays usable during processing, and the user can correct the result.
+- **Tokens.** No cost limit is set, but we look at the attention you pay to token consumption. Say how you control it.
 - **Model.** Use the provider of your choice, or a simulated extractor. If you simulate, explain what would change with a real model.
 - **AI tools.** We expect you to use coding agents (Claude Code, Cursor, Copilot or other).
 - **Time.** Allow 4 to 6 hours of work, to be handed in within five days of receiving this page. We prefer a narrow, finished slice to a broad, fragile whole.
