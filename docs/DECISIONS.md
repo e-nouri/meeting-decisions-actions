@@ -38,8 +38,21 @@
 
 - **What:** the code only knows an alias, such as `extract`. LiteLLM maps it to the real model.
 - **Why:** changing the model or the provider is a config change, not a code change. The proxy is also one place to control cost, caching and fallbacks.
-- **First model:** Qwen, running locally in LM Studio, so transcripts stay on the machine.
+- **First model:** Clairic, running locally in LM Studio, so transcripts stay on the machine.
 - **Trade-off:** one more service to run. Budgets and spend tracking also need a database behind the proxy.
+
+## System One models, not a general chat model
+
+This exercise is typed extraction: a transcript goes in, and a list of fields comes out. We do not need a model that writes free text. System One models are made for this work: we give a text and a schema, and they return typed values with a probability.
+
+| Model | Its work | For us |
+| --- | --- | --- |
+| Clairic | extracts typed fields | finds the decisions and the actions |
+| Clef | selects an answer from a fixed list | selects the owner from the participants, or "not clear" |
+
+- **Why they fit:** Clairic gives the position of its evidence in the text, which is our quote. It accepts a reference date, so "Friday" becomes a real date. A low probability becomes "to check".
+- **Privacy:** both come from Cloudflare, are fine-tuned from Qwen, and have open weights (Apache 2.0). We can host them on premise, or on a private network in a cloud that we control. Jev is similar, but it is only a hosted service.
+- **Limit:** the schema fixes the format, not the truth. The model can still be wrong, so the user can correct each result.
 
 ## Podman and Compose
 
