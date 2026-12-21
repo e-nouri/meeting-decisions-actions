@@ -32,6 +32,11 @@
 - **CI:** once the tests are in place, every change runs them, starting with the protection tests. Hooks can be skipped; CI cannot, so it decides what gets merged.
 - **Reports:** CI publishes the test results and the coverage of each change. Coverage shows what nobody tested; it does not prove that the tests are good.
 
+## When ingestion becomes a chain: Temporal
+
+- **When:** one job is enough while we only extract. We switch when a meeting goes through audio, transcription, extraction, then notification.
+- **Why:** Temporal remembers each step. If transcription succeeded and extraction failed, it resumes at extraction.
+
 ## If we go to the cloud: infrastructure as code
 
 - **What:** the whole environment is described in code. A new organization gets its own deployment from the same definition, with other settings.
