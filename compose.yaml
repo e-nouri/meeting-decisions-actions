@@ -1,5 +1,5 @@
 # Start: podman compose up -d --build
-# The web page does not use the other services yet.
+# Only the web page and the API have a port on this computer.
 # LM Studio is not here: it runs outside the containers, because it needs the GPU.
 
 name: seedext-exercise
