@@ -1,13 +1,15 @@
 import type { FastifyInstance } from "fastify";
 import type { PrismaClient } from "../generated/prisma/client.ts";
 import { findExtraction, listActions, listDecisions, listMeetingResults } from "../results/list-results.ts";
+import { addResult, changeResult } from "../results/change-results.ts";
 import { ApiRoute } from "../types/api.ts";
-import { MeetingResultsQuery, ResultsQuery } from "../types/results.ts";
+import { MeetingResultsQuery, NewResult, ResultChange, ResultsQuery } from "../types/results.ts";
 import { requireUser } from "./current-user.ts";
 import { notFound } from "./errors.ts";
-import { parseQuery } from "./query.ts";
+import { parseBody, parseQuery } from "./query.ts";
 
 type OneMeeting = { Params: { meetingId: string } };
+type OneResult = { Params: { resultId: string } };
 
 export function resultRoutes(app: FastifyInstance, database: PrismaClient) {
   app.get(ApiRoute.Actions, async (request) => {
@@ -26,6 +28,20 @@ export function resultRoutes(app: FastifyInstance, database: PrismaClient) {
     const page = await listMeetingResults(database, user, request.params.meetingId, query);
     if (!page) throw notFound();
     return page;
+  });
+
+  app.post<OneMeeting>(ApiRoute.MeetingResults, async (request, reply) => {
+    const user = await requireUser(database, request);
+    const result = await addResult(database, user, request.params.meetingId, parseBody(NewResult, request));
+    if (!result) throw notFound();
+    return reply.code(201).send(result);
+  });
+
+  app.patch<OneResult>(ApiRoute.Result, async (request) => {
+    const user = await requireUser(database, request);
+    const result = await changeResult(database, user, request.params.resultId, parseBody(ResultChange, request));
+    if (!result) throw notFound();
+    return result;
   });
 
   app.get<OneMeeting>(ApiRoute.Extraction, async (request) => {

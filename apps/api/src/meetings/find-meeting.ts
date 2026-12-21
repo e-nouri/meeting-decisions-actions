@@ -23,6 +23,7 @@ export async function findMeeting(
     startedAt: meeting.startedAt,
     durationMinutes: meeting.durationMinutes,
     owner: meeting.owner.name,
+    ownerId: meeting.ownerId,
     access: accessOf(meeting, user.id),
     languages: meeting.languages,
     participants: meeting.participants.map(({ user: { id, name, title } }) => ({ id, name, title })),

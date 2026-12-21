@@ -8,6 +8,7 @@ export const ApiRoute = {
   Transcript: "/meetings/:meetingId/transcript",
   Extraction: "/meetings/:meetingId/extraction",
   MeetingResults: "/meetings/:meetingId/results",
+  Result: "/results/:resultId",
   Actions: "/actions",
   Decisions: "/decisions",
 } as const;

@@ -30,7 +30,7 @@ type ResultRow = Prisma.ResultGetPayload<{ include: typeof withDetails }>;
 
 /** The result as the user can see it: without the quote if they cannot read the transcript. */
 export function toResultItem(row: ResultRow, userId: string): ResultItem {
-  const canSeeQuote = accessOf(row.meeting, userId) !== MeetingAccess.Shared;
+  const canEdit = accessOf(row.meeting, userId) !== MeetingAccess.Shared;
   const ownerName = row.owner?.name ?? row.ownerName;
   return {
     id: row.id,
@@ -43,8 +43,9 @@ export function toResultItem(row: ResultRow, userId: string): ResultItem {
     done: row.doneAt !== null,
     confidence: row.confidence,
     edited: row.editedAt !== null,
+    canEdit,
     quote:
-      canSeeQuote && row.quote !== null && row.turnPosition !== null && row.turn
+      canEdit && row.quote !== null && row.turnPosition !== null && row.turn
         ? { text: row.quote, position: row.turnPosition, startSeconds: row.turn.startSeconds }
         : null,
     meeting: { id: row.meeting.id, title: row.meeting.title, startedAt: row.meeting.startedAt },
