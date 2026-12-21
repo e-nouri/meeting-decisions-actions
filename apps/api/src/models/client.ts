@@ -13,7 +13,7 @@ import {
   QuestionType,
   type Questions,
   ResponseFormat,
-} from "./types.ts";
+} from "../types.ts";
 
 /** A model call that failed. It never has the answer of LiteLLM: that answer can repeat the transcript. */
 export class ModelError extends Error {
