@@ -156,14 +156,29 @@ model Extraction {
   model          String?
   inputTokens    Int              @default(0) @map("input_tokens")
   outputTokens   Int              @default(0) @map("output_tokens")
+  // How many parts the transcript has. 0 until the worker knows it.
+  partCount      Int              @default(0) @map("part_count")
   // A short reason, never the text of the transcript or the answer of the model.
   failure        String?
   createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   meeting        Meeting          @relation(fields: [meetingId, organizationId], references: [id, organizationId])
+  parts          ExtractionPart[]
 
   @@unique([meetingId, organizationId])
   @@map("extractions")
+}
+
+// The results of one part of a transcript, until the extraction ends. A retry does not pay for this part again.
+model ExtractionPart {
+  meetingId      String     @map("meeting_id")
+  position       Int
+  organizationId String     @map("organization_id")
+  found          Json
+  extraction     Extraction @relation(fields: [meetingId, organizationId], references: [meetingId, organizationId])
+
+  @@id([meetingId, position])
+  @@map("extraction_parts")
 }
 
 // A decision or an action. The worker adds the rows with the origin "extraction". The users change them.
