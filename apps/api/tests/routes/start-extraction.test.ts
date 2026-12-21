@@ -1,11 +1,12 @@
 // Who can start an extraction, and when. It needs the real database:
 //   podman compose exec api node --test tests/routes/start-extraction.test.ts
 import assert from "node:assert/strict";
-import { after, before, describe, test } from "node:test";
+import { after, before, beforeEach, describe, test } from "node:test";
 import { buildApp } from "../../src/app.ts";
 import { forOrganization, openDatabase } from "../../src/database/client.ts";
 import { ExtractionStatus, type Prisma } from "../../src/generated/prisma/client.ts";
 import { USER_HEADER } from "../../src/types/api.ts";
+import type { ExtractJob } from "../../src/types/queue.ts";
 import type { ExtractionState } from "../../src/types/results.ts";
 
 const url = process.env.DATABASE_URL;
@@ -20,8 +21,12 @@ describe("who can start an extraction", { skip: url ? false : "DATABASE_URL is n
     forOrganization(database, organizationId, run);
   const setState = (data: Prisma.ExtractionUpdateInput) =>
     inOrganization((transaction) => transaction.extraction.update({ where: { meetingId }, data }));
+  // The jobs stay here, so the real worker does not take them.
+  const jobs: ExtractJob[] = [];
+  const keepJob = async (_: unknown, job: ExtractJob) => jobs.push(job);
+  beforeEach(() => jobs.splice(0));
   const start = (userId: string) =>
-    buildApp(database).inject({
+    buildApp(database, keepJob).inject({
       method: "POST",
       url: `/meetings/${meetingId}/extraction`,
       headers: { [USER_HEADER]: userId },
@@ -45,6 +50,7 @@ describe("who can start an extraction", { skip: url ? false : "DATABASE_URL is n
     assert.equal(answer.statusCode, 202);
     const { extraction } = answer.json<{ extraction: ExtractionState }>();
     assert.deepEqual([extraction.status, extraction.failure], [ExtractionStatus.queued, null]);
+    assert.deepEqual(jobs, [{ organizationId, meetingId }]);
   });
 
   test("a finished or active extraction does not start again", async () => {
@@ -52,9 +58,17 @@ describe("who can start an extraction", { skip: url ? false : "DATABASE_URL is n
       await setState({ status });
       assert.equal((await start(owner)).json<{ extraction: ExtractionState }>().extraction.status, status);
     }
+    assert.deepEqual(jobs, []);
+  });
+
+  test("several clicks at the same time give one job", async () => {
+    await setState({ status: ExtractionStatus.failed });
+    await Promise.all([start(owner), start(owner), start(owner)]);
+    assert.equal(jobs.length, 1);
   });
 
   test("a person who only received the meeting, or cannot open it, cannot start it", async () => {
     for (const userId of [receiver, "u-101"]) assert.equal((await start(userId)).statusCode, 404);
+    assert.deepEqual(jobs, []);
   });
 });
