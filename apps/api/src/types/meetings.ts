@@ -18,3 +18,11 @@ export type MeetingDetails = MeetingSummary & {
   participants: { id: string; name: string; title: string }[];
   externalParticipants: { name: string; company: string; title: string }[];
 };
+
+export type TranscriptTurn = {
+  position: number;
+  speaker: string;
+  startSeconds: number;
+  endSeconds: number;
+  text: string;
+};

@@ -5,6 +5,7 @@ export const ApiRoute = {
   Users: "/users",
   Meetings: "/meetings",
   Meeting: "/meetings/:meetingId",
+  Transcript: "/meetings/:meetingId/transcript",
 } as const;
 export type ApiRoute = EnumOf<typeof ApiRoute>;
 
