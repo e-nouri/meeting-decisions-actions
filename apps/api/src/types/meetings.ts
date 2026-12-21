@@ -39,3 +39,6 @@ export type TranscriptTurn = {
   endSeconds: number;
   text: string;
 };
+
+/** A person who can receive the results of a meeting. */
+export type Colleague = { id: string; name: string; title: string; shared: boolean };
