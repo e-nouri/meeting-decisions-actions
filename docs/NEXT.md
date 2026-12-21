@@ -21,6 +21,13 @@ This version uses small models on one computer. They miss some results and they 
 - **Bring your own model (BYOM):** we use the model that the environment of the client already provides, for example in their cloud. LiteLLM makes this a change of configuration. We run the evals again before we change.
 - **Why not now:** lack of time. A good loop needs a full harness: limits, evals and traces. This version makes one pass on each part of the transcript, and a person checks the results.
 
+## A good feature: the history of each correction
+
+- **Today:** a user can correct the text, the owner and the date of a decision or an action. The audit journal records who corrected which result, and when. It does not record what changed, and no user can read it.
+- **What:** each correction saves the field, the old value and the new value. The page of the meeting shows this history for each result: who changed the date, from which day to which day.
+- **Why:** three weeks later, a team must trust a date or a decision that is not the one the model found. The history shows who changed it. It also lets a user put back the old value.
+- **Data protection:** the old and new values are content of the meeting. They go in a table with the same access rules as the results, not in the audit journal. The journal keeps only identifiers.
+
 ## Then: analytics and error reporting in the frontend
 
 - **Error reporting:** know when a screen breaks for a user, with the release and the steps that led to it.
