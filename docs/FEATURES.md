@@ -12,7 +12,8 @@ This is the scope that we deliver. The need: three weeks after a meeting, a user
 
 - Start the extraction from the page of the meeting. The application stays usable, and the page shows the progress.
 - Each result has a quote from the transcript. An action also has an owner and a due date, when the meeting gives them.
-- If the owner or the date is not clear, the application does not guess. It marks the result "to check".
+- Each result shows its confidence and its time in the meeting.
+- If the confidence is low, or if the owner is not clear, the result waits for approval. A person approves it, corrects it or rejects it. Until then, it is not in "My actions" or "Decisions".
 - If there is nothing to extract, the page says it.
 - If the extraction fails, the user can start it again.
 
