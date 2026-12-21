@@ -31,6 +31,11 @@
 - **What:** move the schemas and types out of the API into a package of the monorepo, imported by the API, the worker and the web page.
 - **Why:** one definition for everyone. If a field changes, the type check fails everywhere it is used, before anything runs.
 
+## Shorter imports in the API
+
+- **What:** replace the `../../` imports with `#src/...`. Node supports this without a build.
+- **Why:** the path stays the same when a file moves, so a refactor changes fewer lines.
+
 ## Automatic checks: git hooks, then CI
 
 - **Git hooks:** types, lint, formatting and the commit message format are checked before each commit. An agent gets the same feedback as a person, without waiting.
