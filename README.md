@@ -1,14 +1,66 @@
-# Seedext technical exercise – Full-stack developer
+# Meeting decisions and actions
+
+This application reads meeting transcripts. It finds the decisions and the actions, and shows them only to the persons who can open the meeting.
+
+**Status:** the services start and the database is ready. The extraction and the screens are not written yet.
+
+## Before you start
+
+Install Podman and `podman-compose`. To run the checks, install Node.js 24 or later and pnpm.
+
+## Start
+
+```sh
+podman compose up -d --build
+```
+
+| Service | Address |
+| --- | --- |
+| Web page | http://127.0.0.1:4173 |
+| API | http://127.0.0.1:3001/health |
+
+You do not need a `.env` file. The default passwords are for local use only. To change them, set `POSTGRES_PASSWORD`, `APP_DB_PASSWORD` and `LITELLM_MASTER_KEY` in `.env` before the first start.
+
+## See the logs
+
+```sh
+podman compose logs -f worker
+```
+
+## Do the checks
+
+```sh
+pnpm install
+pnpm typecheck
+pnpm test
+```
+
+## Stop
+
+This command stops the services. It keeps the data.
+
+```sh
+podman compose stop
+```
+
+## Delete everything
+
+**Warning:** this script deletes the database, the containers, the images and the installed packages of this project. You cannot get them back. The script shows the list and asks you to type `wipe`.
+
+```sh
+./scripts/wipe.sh
+```
 
 ## Documentation
 
 | Document | Contents |
 | --- | --- |
-| [Architecture](docs/ARCHITECTURE.md) | the blocks and how they connect |
-| [Decisions](docs/DECISIONS.md) | the decisions that mattered, and why |
-| [Deployment](docs/DEPLOYMENT.md) | on premise, cloud or SaaS, and why the blocks are interchangeable |
-| [AI usage](docs/AI_USAGE.md) | tools, delegation, guardrails, an agent mistake |
-| [Next](docs/NEXT.md) | the next thing to ship, and why |
-| [Notes for review](docs/NOTES_FOR_REVIEW.md) | points to review or raise at the debrief |
 | [Take-home exercise](docs/take-home-exercise.md) | the text of the exercise |
-| [Contributing rules](docs/CONTRIBUTE.md) | commits, data, coding agents |
+| [Architecture](docs/ARCHITECTURE.md) | the blocks and how they connect |
+| [Decisions](docs/DECISIONS.md) | the important decisions and their reasons |
+| [Deployment](docs/DEPLOYMENT.md) | on premise, cloud or SaaS |
+| [Protection specs](tests/PROTECTION.md) | the access rules that we must test |
+| [AI usage](docs/AI_USAGE.md) | the tools, the rules for agents, and a mistake of an agent |
+| [Next](docs/NEXT.md) | the next steps and their reasons |
+| [Notes for review](docs/NOTES_FOR_REVIEW.md) | the points to discuss |
+| [Contributing rules](docs/CONTRIBUTE.md) | commits, data and agents |
