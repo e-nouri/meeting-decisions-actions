@@ -1,9 +1,9 @@
-# Utilisation de l’IA
+# AI usage
 
-À remplir (une demi-page).
+To fill in (half a page).
 
-## Outils et délégation
+## Tools and delegation
 
-## Consignes et garde-fous
+## Instructions and guardrails
 
-## Une erreur de l’agent
+## An agent mistake
