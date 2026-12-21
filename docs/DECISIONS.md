@@ -63,3 +63,9 @@
 
 - **Why:** it is synthetic, and the application must start with its 12 meetings in one command.
 - **Limit:** this is only for the exercise data. Real meetings never go in Git or in the container images.
+
+## No pull requests for this exercise
+
+- **Why:** there is one developer and no CI. A pull request would have nobody to review it and no checks to run.
+- **Instead:** one change per commit, directly on `main`. Each commit can be read, debugged, reverted or cherry-picked on its own. Types and tests run locally before a commit.
+- **When this changes:** with a second developer, or once CI is in place. See [Next](NEXT.md).
