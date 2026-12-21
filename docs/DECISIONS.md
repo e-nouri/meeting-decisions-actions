@@ -38,6 +38,7 @@
 
 - **What:** the code only knows an alias, such as `extract`. LiteLLM maps it to the real model.
 - **Why:** changing the model or the provider is a config change, not a code change. The proxy is also one place to control cost, caching and fallbacks.
+- **Client:** the Vercel AI SDK calls LiteLLM. We turn off its retries, because the queue already tries again. We replace its errors, because they contain the transcript.
 - **First model:** Clairic, running locally in LM Studio, so transcripts stay on the machine.
 - **Trade-off:** one more service to run. Budgets and spend tracking also need a database behind the proxy.
 
