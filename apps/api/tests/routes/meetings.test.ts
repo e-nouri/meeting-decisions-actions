@@ -5,7 +5,7 @@ import { after, describe, test } from "node:test";
 import { buildApp } from "../../src/app.ts";
 import { openDatabase } from "../../src/database/client.ts";
 import { USER_HEADER } from "../../src/types/api.ts";
-import { MeetingAccess, type MeetingSummary } from "../../src/types/meetings.ts";
+import { MeetingAccess, type MeetingSummary, type TranscriptTurn } from "../../src/types/meetings.ts";
 import type { Page } from "../../src/types/page.ts";
 
 const url = process.env.DATABASE_URL;
@@ -61,6 +61,12 @@ describe("who can open a meeting", { skip: url ? false : "DATABASE_URL is not se
   test("a person who received the meeting opens it, but not the transcript", async () => {
     assert.equal((await get("/meetings/m-001", camille)).statusCode, 200);
     await assertNotFound("/meetings/m-001/transcript", camille);
+  });
+
+  test("the transcript comes page by page, in order", async () => {
+    const page = (await get("/meetings/m-004/transcript?page=3&pageSize=50", hugo)).json<Page<TranscriptTurn>>();
+    assert.equal(page.total, 1142);
+    assert.deepEqual(page.items.map(({ position }) => position), Array.from({ length: 50 }, (_, index) => 100 + index));
   });
 
   test("without a known user, there is no answer", async () => {

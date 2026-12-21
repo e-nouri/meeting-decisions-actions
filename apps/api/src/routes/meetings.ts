@@ -5,6 +5,7 @@ import { findTranscript } from "../meetings/find-transcript.ts";
 import { listMeetings } from "../meetings/list-meetings.ts";
 import { ApiRoute } from "../types/api.ts";
 import { MeetingsQuery } from "../types/meetings.ts";
+import { PageQuery } from "../types/page.ts";
 import { requireUser } from "./current-user.ts";
 import { notFound } from "./errors.ts";
 import { parseQuery } from "./query.ts";
@@ -26,8 +27,9 @@ export function meetingRoutes(app: FastifyInstance, database: PrismaClient) {
 
   app.get<OneMeeting>(ApiRoute.Transcript, async (request) => {
     const user = await requireUser(database, request);
-    const turns = await findTranscript(database, user, request.params.meetingId);
-    if (!turns) throw notFound();
-    return turns;
+    const query = parseQuery(PageQuery, request);
+    const page = await findTranscript(database, user, request.params.meetingId, query);
+    if (!page) throw notFound();
+    return page;
   });
 }
