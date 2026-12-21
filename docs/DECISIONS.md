@@ -31,6 +31,7 @@
 
 - **What:** the API saves a job and answers at once. A separate worker does the extraction, with pg-boss as the queue.
 - **Why:** a two-hour meeting needs several model calls, too long for one HTTP request. pg-boss gives retries and survives restarts, and we already have PostgreSQL.
+- **An extraction can be blocked:** after 3 failed runs, or if a new run would fail again, the user cannot start it. Without this limit, each click uses tokens for nothing. The cause can be our own error, so `scripts/unblock.sh` releases the meeting after the correction.
 - **Why not Temporal yet:** it needs several more services. We would switch when ingestion becomes a real chain, such as audio, transcription, extraction, then notification.
 - **Rules:** a job can run twice without duplicates. It contains only identifiers, never transcript text.
 
