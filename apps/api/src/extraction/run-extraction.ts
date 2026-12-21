@@ -24,12 +24,17 @@ type People = Map<string, string | null>;
  * Finds the decisions and the actions of one meeting. It can run twice for the same job:
  * it reads the saved parts first, and it replaces the results in one transaction.
  */
-export async function runExtraction(database: PrismaClient, models: Models, job: ExtractJob): Promise<void> {
+export async function runExtraction(
+  database: PrismaClient,
+  models: Models,
+  job: ExtractJob,
+  split = splitTranscript,
+): Promise<void> {
   const { meetingId, organizationId } = job;
   const inOrganization = <T>(run: (transaction: Prisma.TransactionClient) => Promise<T>) =>
     forOrganization(database, organizationId, run);
 
-  const { context, people, parts, saved } = await inOrganization((transaction) => begin(transaction, meetingId));
+  const { context, people, parts, saved } = await inOrganization((transaction) => begin(transaction, meetingId, split));
   const judge = openJudge(models, context);
   for (const [position, part] of parts.entries()) {
     if (saved.has(position)) continue;
@@ -81,11 +86,11 @@ function openJudge(models: Models, context: MeetingContext) {
   };
 }
 
-/** The reason is one of our own short texts, never the text of an error. */
+/** The reason is one of our own short texts, never the text of an error. A finished extraction does not change. */
 export async function failExtraction(database: PrismaClient, job: ExtractJob, failure: string): Promise<void> {
   await forOrganization(database, job.organizationId, (transaction) =>
-    transaction.extraction.update({
-      where: { meetingId: job.meetingId },
+    transaction.extraction.updateMany({
+      where: { meetingId: job.meetingId, status: { in: [ExtractionStatus.queued, ExtractionStatus.running] } },
       data: { status: ExtractionStatus.failed, failure },
     }),
   );
@@ -97,7 +102,7 @@ export const textOf = ({ before, turns }: Part) =>
     ? toText(turns)
     : `Already read, only to understand:\n${toText(before)}\n\nFind the decisions and the actions here:\n${toText(turns)}`;
 
-async function begin(transaction: Prisma.TransactionClient, meetingId: string) {
+async function begin(transaction: Prisma.TransactionClient, meetingId: string, split: typeof splitTranscript) {
   const meeting = await transaction.meeting.findUniqueOrThrow({
     where: { id: meetingId },
     include: {
@@ -107,7 +112,7 @@ async function begin(transaction: Prisma.TransactionClient, meetingId: string) {
       extraction: { include: { parts: true } },
     },
   });
-  const parts = splitTranscript(meeting.turns);
+  const parts = split(meeting.turns);
   await transaction.extraction.update({
     where: { meetingId },
     data: { status: ExtractionStatus.running, model: Model.Extract, partCount: parts.length },

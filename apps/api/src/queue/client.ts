@@ -4,7 +4,14 @@ import { type ExtractJob, Queue } from "../types/queue.ts";
 
 /** The queue as the application sees it. It cannot create or change the tables: see commands/setup-queue.ts. */
 export function openQueue(connectionString: string): PgBoss {
-  const boss = new PgBoss({ connectionString, migrate: false, createSchema: false });
+  const boss = new PgBoss({
+    connectionString,
+    migrate: false,
+    createSchema: false,
+    // How often it looks for the jobs of a dead worker.
+    superviseIntervalSeconds: 30,
+    monitorIntervalSeconds: 30,
+  });
   boss.on("error", (error) => console.error("queue error:", error.message));
   return boss;
 }

@@ -3,10 +3,11 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { forOrganization, openDatabase } from "../../src/database/client.ts";
-import { runExtraction } from "../../src/extraction/run-extraction.ts";
+import { failExtraction, runExtraction } from "../../src/extraction/run-extraction.ts";
 import type { Prisma } from "../../src/generated/prisma/client.ts";
 import { ModelError, type Models } from "../../src/models/client.ts";
-import type { Answer } from "../../src/types/extraction.ts";
+import { splitTranscript } from "../../src/extraction/split.ts";
+import type { Answer, TurnText } from "../../src/types/extraction.ts";
 import { ModelFailure, ModelRoute } from "../../src/types/models.ts";
 
 const url = process.env.DATABASE_URL;
@@ -54,7 +55,7 @@ describe("the extraction", { skip: url ? false : "DATABASE_URL is not set" }, ()
   let first: Prisma.ExtractionUpdateInput;
   before(async () => {
     const { status, model, partCount, inputTokens, outputTokens, costUsd } = (await state())!;
-    first = { status, model, partCount, inputTokens, outputTokens, costUsd };
+    first = { status, model, partCount, inputTokens, outputTokens, costUsd, failure: null };
     assert.deepEqual(await results(), [], "m-008 has nothing to extract: this test must not remove real results");
     await inOrganization((transaction) =>
       transaction.extraction.update({ where: { meetingId }, data: { status: "queued", inputTokens: 0, outputTokens: 0, costUsd: 0 } }),
@@ -109,30 +110,27 @@ describe("the extraction", { skip: url ? false : "DATABASE_URL is not set" }, ()
   });
 
   test("a retry does not pay again for a part that is saved", async () => {
-    const long = { organizationId: "org-tilleul", meetingId: "m-004" };
-    const inTilleul = <T>(run: (transaction: Prisma.TransactionClient) => Promise<T>) => forOrganization(database, long.organizationId, run);
-    const read = () => inTilleul((transaction) => transaction.extraction.findUnique({ where: { meetingId: long.meetingId }, include: { parts: true } }));
-    const before = await read();
-    assert(before, "the fake results give an extraction to m-004");
-    const stop = new Error("stop the test here");
+    const small = (turns: TurnText[]) => splitTranscript(turns, 300);
     const failure = new ModelError(ModelRoute.Chat, ModelFailure.Unavailable);
-    // Everything happens in the database, so put back what was there.
-    try {
-      await assert.rejects(runExtraction(database, fakeModels({}, {}, failure).models, long), failure);
-      assert.deepEqual((await read())?.parts.map(({ position }) => position), [0, 1]);
-      const second = fakeModels({}, stop);
-      await assert.rejects(runExtraction(database, second.models, long), stop);
-      assert.equal(second.calls(), 2);
-      const { parts, partCount, inputTokens } = (await read())!;
-      assert.deepEqual(parts.map(({ position }) => position), [0, 1, 2]);
-      assert(partCount > 3);
-      assert.equal(inputTokens - before.inputTokens, 300);
-    } finally {
-      const { status, model, partCount, inputTokens, outputTokens } = before;
-      await inTilleul(async (transaction) => {
-        await transaction.extractionPart.deleteMany({ where: { meetingId: long.meetingId } });
-        await transaction.extraction.update({ where: { meetingId: long.meetingId }, data: { status, model, partCount, inputTokens, outputTokens } });
-      });
-    }
+    const before = (await state())!.inputTokens;
+    await assert.rejects(runExtraction(database, fakeModels({}, {}, failure).models, job, small), failure);
+    const { status, parts, partCount } = (await state())!;
+    assert.deepEqual([status, parts.map(({ position }) => position)], ["running", [0, 1]]);
+    assert(partCount > 2);
+
+    const second = fakeModels(...Array.from({ length: partCount - 2 }, () => ({})));
+    await runExtraction(database, second.models, job, small);
+    assert.equal(second.calls(), partCount - 2);
+    const last = (await state())!;
+    assert.deepEqual([last.status, last.parts, last.inputTokens - before], ["done", [], partCount * 100]);
+  });
+
+  test("when the worker died at each try, the state becomes failed, but a finished extraction does not change", async () => {
+    await failExtraction(database, job, "the worker stopped");
+    assert.equal((await state())?.status, "done");
+    await inOrganization((transaction) => transaction.extraction.update({ where: { meetingId }, data: { status: "running" } }));
+    await failExtraction(database, job, "the worker stopped");
+    const { status, failure } = (await state())!;
+    assert.deepEqual([status, failure], ["failed", "the worker stopped"]);
   });
 });

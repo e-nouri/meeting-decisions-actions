@@ -28,6 +28,14 @@ await boss.work(Queue.Extract, { batchSize: 1, includeMetadata: true }, async ([
     await failExtraction(database, target, error instanceof ModelError ? error.failure : "internal error");
   }
 });
+
+// The worker of this job died at each try, so nobody saved the failure. Without this, the page shows "running" forever.
+await boss.work(Queue.ExtractDead, { batchSize: 1 }, async ([job]) => {
+  if (!job) return;
+  const target = ExtractJob.parse(job.data);
+  console.error(`meeting ${target.meetingId}: all the tries failed`);
+  await failExtraction(database, target, "the worker stopped");
+});
 console.log("worker ready");
 
 // Compose sends SIGTERM to stop the container. Let the current job finish first.
