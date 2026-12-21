@@ -6,6 +6,7 @@
     "generate": "prisma generate",
     "dev": "node --watch src/commands/server.ts",
     "start": "node src/commands/server.ts",
+    "setup": "prisma migrate deploy && node src/commands/setup-queue.ts && node src/commands/load-data.ts",
     "typecheck": "tsc",
     "test": "node --test"
   },

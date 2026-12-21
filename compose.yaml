@@ -14,10 +14,11 @@ services:
     depends_on:
       migrate: { condition: service_completed_successfully }
 
-  # Runs once: applies the migrations, creates the queue and loads the data, then stops. The only one that owns the tables.
+  # Runs once: applies the migrations, creates the queue and loads the data, then stops. The only one with the password of the owner of the tables.
   migrate:
-    image: seedext-migrate
-    build: { context: ., dockerfile: apps/api/Dockerfile, target: migrate }
+    image: seedext-api
+    pull_policy: never # the "api" service builds it
+    command: ["npm", "run", "setup"]
     environment:
       MIGRATION_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-local-only}@postgres:5432/meetings
       DATA_DIR: /data

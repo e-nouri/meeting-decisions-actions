@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 
 project=seedext-exercise
 label="label=io.podman.compose.project=$project"
-images="seedext-api seedext-migrate seedext-web seedext-litellm"
+images="seedext-api seedext-web seedext-litellm"
 folders=""
 for folder in node_modules .turbo apps/*/node_modules apps/*/dist apps/*/.turbo; do
   if [ -e "$folder" ]; then folders="$folders $folder"; fi
