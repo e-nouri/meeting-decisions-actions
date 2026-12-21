@@ -1,0 +1,7 @@
+.git
+**/node_modules
+**/dist
+**/.turbo
+**/.env
+docs
+seedext-exercice-data*
