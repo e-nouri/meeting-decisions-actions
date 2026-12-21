@@ -1,3 +1,3 @@
-# Décisions
+# Decisions
 
-À remplir : les décisions qui ont compté, et pourquoi (une page au plus).
+To fill in: the decisions that mattered, and why (one page at most).
