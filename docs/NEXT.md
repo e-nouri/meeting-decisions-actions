@@ -26,6 +26,11 @@
 - **End-to-end tests:** the backend through its API, and the frontend in a real browser.
 - **Staging:** the same setup as production, with synthetic data only. Nothing reaches production without passing there.
 
+## Automatic checks: git hooks, then CI
+
+- **Git hooks:** types, formatting and the commit message format are checked before each commit. An agent gets the same feedback as a person, without waiting.
+- **CI:** once the tests are in place, every change runs them, starting with the protection tests. Hooks can be skipped; CI cannot, so it decides what gets merged.
+
 ## If we go to the cloud: infrastructure as code
 
 - **What:** the whole environment is described in code. A new organization gets its own deployment from the same definition, with other settings.
