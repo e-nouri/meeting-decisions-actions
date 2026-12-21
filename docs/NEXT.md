@@ -1,3 +1,9 @@
 # Next
 
-To fill in: the next thing to ship, and why that one (half a page or code).
+## First: OpenTelemetry for the model calls and the agent steps
+
+- **What:** the backend and LiteLLM send traces to an OpenTelemetry collector. One trace follows a meeting from the request, through each agent step, to each model call.
+- **What we would see:** the model used, latency, tokens, cost, retries, and answers that fail validation.
+- **Why this first:** without it, we cannot tell why an extraction is wrong, slow or expensive, or whether a new model or prompt is better.
+- **Why a collector:** the application sends to one place. We can change the observability tool without changing the code.
+- **Data protection:** traces carry identifiers and measurements, not transcript text, prompts or answers.
