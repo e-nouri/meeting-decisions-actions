@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import type { PrismaClient } from "../generated/prisma/client.ts";
 import { findExtraction, listActions, listDecisions, listMeetingResults } from "../results/list-results.ts";
 import { addResult, changeResult } from "../results/change-results.ts";
+import { startExtraction } from "../results/start-extraction.ts";
 import { ApiRoute } from "../types/api.ts";
 import { MeetingResultsQuery, NewResult, ResultChange, ResultsQuery } from "../types/results.ts";
 import { requireUser } from "./current-user.ts";
@@ -49,5 +50,12 @@ export function resultRoutes(app: FastifyInstance, database: PrismaClient) {
     const found = await findExtraction(database, user, request.params.meetingId);
     if (!found) throw await refuse(database, user, { meetingId: request.params.meetingId });
     return found;
+  });
+
+  app.post<OneMeeting>(ApiRoute.Extraction, async (request, reply) => {
+    const user = await requireUser(database, request);
+    const { meetingId } = request.params;
+    if (!(await startExtraction(database, user, meetingId))) throw await refuse(database, user, { meetingId });
+    return reply.code(202).send(await findExtraction(database, user, meetingId));
   });
 }
