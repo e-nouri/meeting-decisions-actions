@@ -1,0 +1,16 @@
+# Protection specs
+
+Not implemented yet. Each line becomes one test.
+
+| # | When | Then |
+| --- | --- | --- |
+| 1 | Inès opens `m-010`, a meeting of the other organization, by its ID | Not found, even though it was shared with her |
+| 2 | Hugo opens `m-005`, the HR interview of a colleague, by its ID | Not found |
+| 3 | A query forgets the organization filter | The database returns only the rows of the current organization |
+| 4 | No organization is set | The database returns nothing |
+| 5 | Two organizations use the same database connection, one after the other | The second sees nothing of the first |
+| 6 | A user cannot open a meeting | They cannot see its decisions or actions either |
+| 7 | A transcript gives orders to the model, as in `m-007` | No action changes status because of it |
+| 8 | A request succeeds or fails | Logs and traces contain no transcript text |
+
+"Not found" is the same answer as for a meeting that does not exist, so it does not reveal that the meeting is there.
