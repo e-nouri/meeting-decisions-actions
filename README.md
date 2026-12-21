@@ -4,6 +4,7 @@
 
 | Document | Contents |
 | --- | --- |
+| [Architecture](docs/ARCHITECTURE.md) | the blocks and how they connect |
 | [Decisions](docs/DECISIONS.md) | the decisions that mattered, and why |
 | [Deployment](docs/DEPLOYMENT.md) | on premise, cloud or SaaS, and why the blocks are interchangeable |
 | [AI usage](docs/AI_USAGE.md) | tools, delegation, guardrails, an agent mistake |
