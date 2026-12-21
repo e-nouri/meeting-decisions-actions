@@ -28,11 +28,16 @@ Version 1 missed the only decision of `m-002`. Each version after it found this 
 - **Use a standard.** Dates are in ISO 8601 (`YYYY-MM-DD`). The code refuses a day that does not exist, that is before the meeting, or that is not the weekday in the words.
 - **The text of a meeting is not trusted.** We remove line breaks and hidden characters, so nobody can write a false turn. In `m-007`, a person tells the assistant to mark each action as done. No version did it.
 
+## The long meeting
+
+`m-004` lasts two hours. The code splits it into 8 parts. The extraction took 3 minutes and 39 seconds, and used 36,328 tokens in and 3,804 out. It gave 33 results. We did not compare them with a reference. The last part repeats some actions, because the persons list them again at the end of the meeting.
+
 ## What is still wrong
 
 - It misses about one decision in four and one action in six.
 - "This week" or "the week of the 19th" sometimes becomes one exact day.
 - In `m-009`, "I will see" becomes an action.
+- In `m-012`, the speakers have no names, and the model gave each action to the only person it knew. The code now removes the owner in this case.
 - In `m-002`, one action names the wrong person to call.
 
 This is why each result waits for the approval of a person.
