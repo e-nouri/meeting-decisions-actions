@@ -55,6 +55,14 @@ This exercise is typed extraction: a transcript goes in, and a list of fields co
 - **Privacy:** both come from Cloudflare, are fine-tuned from Qwen, and have open weights (Apache 2.0). We can host them on premise, or on a private network in a cloud that we control. Jev is similar, but it is only a hosted service.
 - **Limit:** the schema fixes the format, not the truth. The model can still be wrong, so the user can correct each result.
 
+## Long transcripts are split
+
+- **What:** we give Clairic a context of 8,192 tokens. A two-hour meeting such as `m-004` has about 30,000, so we split it into 8 parts. The other 11 meetings fit in one call. The transcript in the database stays whole.
+- **How:** we cut between two turns, never inside one. Each part also has the 6 turns before it.
+- **Trade-off, lost context:** the model never sees the whole meeting. It can miss that a decision changes an hour later, and it can give the same action two times. Clef sees even less: a short passage around each result.
+- **Why not a larger context:** the unit economics. A larger context needs more memory for each call, so one GPU processes fewer meetings at the same time, and each meeting costs more. We did not measure this cost.
+- **What we would try next:** a last pass that merges the duplicates and finds the decisions that changed.
+
 ## Guardrails: Clef is the gate
 
 Clairic proposes the results. No result becomes an action or a decision before it goes through these steps:
