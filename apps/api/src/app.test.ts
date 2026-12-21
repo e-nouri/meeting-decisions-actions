@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildApp } from "./app.ts";
+import { openDatabase } from "./database.ts";
+import { ApiRoute } from "./types.ts";
 
-test("health answers ok", async () => {
-  const answer = await buildApp().inject("/health");
+test("health answers ok, also without a database", async () => {
+  const answer = await buildApp(openDatabase("")).inject(ApiRoute.Health);
   assert.equal(answer.statusCode, 200);
   assert.deepEqual(answer.json(), { status: "ok" });
 });

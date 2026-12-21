@@ -3,6 +3,11 @@
 // So an enum here is a constant object and a type with the same name, as Prisma does.
 import { z } from "zod";
 
+// ---- The routes of the API ----
+
+export const ApiRoute = { Health: "/health", Users: "/users" } as const;
+export type ApiRoute = (typeof ApiRoute)[keyof typeof ApiRoute];
+
 // ---- The queue ----
 
 export const Queue = { Extract: "extract" } as const;
@@ -79,3 +84,14 @@ export type ResponseFormat = (typeof ResponseFormat)[keyof typeof ResponseFormat
 /** The model stopped by itself. Each other reason means a cut answer. */
 export const FinishReason = { Stop: "stop", Length: "length" } as const;
 export type FinishReason = (typeof FinishReason)[keyof typeof FinishReason];
+
+// ---- The users ----
+
+/** A user as the login shows them. */
+export const LoginUser = z.strictObject({
+  id: z.string(),
+  name: z.string(),
+  title: z.string(),
+  organization: z.string(),
+});
+export type LoginUser = z.infer<typeof LoginUser>;

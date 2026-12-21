@@ -1,3 +1,6 @@
 import { buildApp } from "./app.ts";
+import { openDatabase } from "./database.ts";
+import { requireEnv } from "./env.ts";
 
-await buildApp().listen({ host: "0.0.0.0", port: Number(process.env.PORT ?? 3001) });
+const app = buildApp(openDatabase(requireEnv("DATABASE_URL")));
+await app.listen({ host: "0.0.0.0", port: Number(process.env.PORT ?? 3001) });

@@ -1,7 +1,11 @@
 import Fastify from "fastify";
+import type { PrismaClient } from "./generated/prisma/client.ts";
+import { ApiRoute } from "./types.ts";
+import { listLoginUsers } from "./users.ts";
 
-export function buildApp() {
+export function buildApp(database: PrismaClient) {
   const app = Fastify();
-  app.get("/health", async () => ({ status: "ok" }));
+  app.get(ApiRoute.Health, async () => ({ status: "ok" }));
+  app.get(ApiRoute.Users, () => listLoginUsers(database));
   return app;
 }
