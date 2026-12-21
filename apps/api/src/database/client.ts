@@ -1,5 +1,5 @@
 import { PrismaPg } from "@prisma/adapter-pg";
-import { type Prisma, PrismaClient } from "./generated/prisma/client.ts";
+import { type Prisma, PrismaClient } from "../generated/prisma/client.ts";
 
 export function openDatabase(connectionString: string, maxConnections = 10): PrismaClient {
   return new PrismaClient({ adapter: new PrismaPg({ connectionString, max: maxConnections }) });

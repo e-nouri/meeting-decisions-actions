@@ -2,7 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
-import { openDatabase } from "./database.ts";
+import { openDatabase } from "./database/client.ts";
 import { requireEnv } from "./config/env.ts";
 import { type Prisma, Role, Source } from "./generated/prisma/client.ts";
 

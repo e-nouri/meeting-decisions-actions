@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildApp } from "./app.ts";
-import { openDatabase } from "./database.ts";
+import { openDatabase } from "./database/client.ts";
 import { ApiRoute } from "./types.ts";
 
 test("health answers ok, also without a database", async () => {

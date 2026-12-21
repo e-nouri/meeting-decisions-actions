@@ -1,8 +1,8 @@
 // The specs 3, 4 and 5 of tests/PROTECTION.md. They need the real database with the exercise data:
-//   podman compose exec worker node --test src/isolation.test.ts
+//   podman compose exec worker node --test src/database/isolation.test.ts
 import assert from "node:assert/strict";
 import { after, describe, test } from "node:test";
-import { forOrganization, openDatabase } from "./database.ts";
+import { forOrganization, openDatabase } from "./client.ts";
 
 const url = process.env.DATABASE_URL;
 

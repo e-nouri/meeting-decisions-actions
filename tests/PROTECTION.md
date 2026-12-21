@@ -1,6 +1,6 @@
 # Protection specs
 
-Each line becomes one test. The tests for 3, 4 and 5 are in [isolation.test.ts](../apps/api/src/isolation.test.ts). The others are not written yet.
+Each line becomes one test. The tests for 3, 4 and 5 are in [isolation.test.ts](../apps/api/src/database/isolation.test.ts). The others are not written yet.
 
 | # | When | Then |
 | --- | --- | --- |
