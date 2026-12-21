@@ -1,0 +1,24 @@
+# Start: podman compose up -d --build
+# The services do not talk to each other yet.
+# LM Studio is not here: it runs outside the containers, because it needs the GPU.
+
+name: seedext-exercise
+
+services:
+  api:
+    image: seedext-api
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    ports: ["127.0.0.1:3001:3001"]
+
+  web:
+    image: seedext-web
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    ports: ["127.0.0.1:4173:8080"]
+
+  # No port open to the host: only the API will call it.
+  litellm:
+    image: seedext-litellm
+    build: ./infra/litellm
+    environment:
+      # Not a secret: a default for local use. Set a real key in .env for anything else.
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-local-only-not-a-secret}
