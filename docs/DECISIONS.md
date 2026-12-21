@@ -13,6 +13,11 @@
 - **Why two parts:** access rules and model calls stay on the server. The browser only receives what the user is allowed to see.
 - **Why not Python:** it was our first choice, and we would still pick it for heavy AI or ML work, such as training or running our own models. Here we only call a model over HTTP, which TypeScript does as well. If that work comes, it goes in a separate Python service.
 
+## One monorepo
+
+- **What:** backend, frontend and shared code live in one repository.
+- **Why:** with one language, both sides share the same schemas and types. A change to the API and to the screen that uses it is checked together.
+
 ## LiteLLM proxy between the app and the models
 
 - **What:** the code only knows an alias, such as `extract`. LiteLLM maps it to the real model.
