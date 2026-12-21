@@ -7,7 +7,10 @@
 - **Why this first:** without it, we cannot tell why an extraction is wrong, slow or expensive, or whether a new model or prompt is better.
 - **Where we look at it:** Phoenix. It is made for LLM traces, accepts OpenTelemetry, and is easy to deploy and run locally. We host it ourselves, so the traces stay with us.
 - **Why a collector:** the application sends to one place. We can change the observability tool without changing the code.
-- **Data protection:** traces carry identifiers and measurements, not transcript text, prompts or answers.
+- **Guardrails for personal data:** two layers, before anything reaches Phoenix.
+  1. The application does not put transcript text, prompts or answers in the traces.
+  2. The OpenTelemetry Collector checks again. It keeps only the fields on an allow list, and masks patterns such as emails and phone numbers.
+- **Limit:** patterns do not catch names or medical details in free text. This is why the first layer matters most.
 
 ## Then: analytics and error reporting in the frontend
 
