@@ -40,3 +40,21 @@ export const useMeeting = (id: string) =>
     queryKey: [readUserId(), meetingPath(id)],
     queryFn: ({ signal }) => callApi<MeetingDetails>(meetingPath(id), { signal }),
   });
+
+export type TranscriptTurn = {
+  position: number;
+  speaker: string;
+  startSeconds: number;
+  endSeconds: number;
+  text: string;
+};
+
+/** One page of the transcript. The API refuses it to a person who only received the meeting. */
+export function useTranscript(meetingId: string, { query: { page, pageSize } }: GridState) {
+  const path = `${meetingPath(meetingId)}/transcript` as const;
+  return useQuery({
+    queryKey: [readUserId(), path, page, pageSize],
+    queryFn: ({ signal }) => callApi<Page<TranscriptTurn>>(path, { query: { page, pageSize }, signal }),
+    placeholderData: keepPreviousData,
+  });
+}

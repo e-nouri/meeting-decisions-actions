@@ -8,6 +8,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/u
 import { Skeleton } from "@/components/ui/skeleton";
 import { MeetingDetails } from "@/meetings/meeting-details";
 import { useMeeting } from "@/meetings/meetings";
+import { Transcript } from "@/meetings/transcript";
 
 export function MeetingPage() {
   const { meetingId = "" } = useParams();
@@ -24,6 +25,7 @@ export function MeetingPage() {
       {meeting ? (
         <div className="grid w-full items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
           <MeetingDetails meeting={meeting} />
+          <Transcript meeting={meeting} />
         </div>
       ) : error ? (
         <MeetingError error={error} onRetry={() => void refetch()} />
