@@ -6,6 +6,7 @@ import { buildApp } from "../../src/app.ts";
 import { openDatabase } from "../../src/database/client.ts";
 import { USER_HEADER } from "../../src/types/api.ts";
 import { MeetingAccess, type MeetingSummary } from "../../src/types/meetings.ts";
+import type { Page } from "../../src/types/page.ts";
 
 const url = process.env.DATABASE_URL;
 const camille = "u-101"; // admin of Cabinet Tilleul
@@ -41,10 +42,20 @@ describe("who can open a meeting", { skip: url ? false : "DATABASE_URL is not se
 
   test("the list has only the meetings of the user, with the reason", async () => {
     const list = async (userId: string) =>
-      Object.fromEntries((await get("/meetings", userId)).json<MeetingSummary[]>().map(({ id, access }) => [id, access]));
+      Object.fromEntries((await get("/meetings", userId)).json<Page<MeetingSummary>>().items.map(({ id, access }) => [id, access]));
     const { Owner, Participant, Shared } = MeetingAccess;
     assert.deepEqual(await list(ines), { "m-001": Participant, "m-002": Participant, "m-003": Participant, "m-004": Participant });
     assert.deepEqual(await list(camille), { "m-001": Shared, "m-002": Shared, "m-003": Shared, "m-004": Shared, "m-006": Owner });
+  });
+
+  test("the list gives one page at a time, sorted, and the search counts only what the user can open", async () => {
+    const list = async (query: string) => (await get(`/meetings?${query}`, camille)).json<Page<MeetingSummary>>();
+    const pages = await Promise.all([1, 2, 3].map((page) => list(`pageSize=2&sort=title&direction=asc&page=${page}`)));
+    assert.deepEqual(pages.map(({ items, total }) => [items.length, total]), [[2, 5], [2, 5], [1, 5]]);
+    assert.equal(new Set(pages.flatMap(({ items }) => items.map(({ id }) => id))).size, 5);
+    assert.equal((await list("search=hugo%20lemaire")).total, 4);
+    assert.equal((await get("/meetings?pageSize=1000", camille)).statusCode, 400);
+    assert.equal((await get("/meetings?sort=ownerId", camille)).statusCode, 400);
   });
 
   test("a person who received the meeting opens it, but not the transcript", async () => {

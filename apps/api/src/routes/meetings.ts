@@ -4,13 +4,18 @@ import { findMeeting } from "../meetings/find-meeting.ts";
 import { findTranscript } from "../meetings/find-transcript.ts";
 import { listMeetings } from "../meetings/list-meetings.ts";
 import { ApiRoute } from "../types/api.ts";
+import { MeetingsQuery } from "../types/meetings.ts";
 import { requireUser } from "./current-user.ts";
 import { notFound } from "./errors.ts";
+import { parseQuery } from "./query.ts";
 
 type OneMeeting = { Params: { meetingId: string } };
 
 export function meetingRoutes(app: FastifyInstance, database: PrismaClient) {
-  app.get(ApiRoute.Meetings, async (request) => listMeetings(database, await requireUser(database, request)));
+  app.get(ApiRoute.Meetings, async (request) => {
+    const user = await requireUser(database, request);
+    return listMeetings(database, user, parseQuery(MeetingsQuery, request));
+  });
 
   app.get<OneMeeting>(ApiRoute.Meeting, async (request) => {
     const user = await requireUser(database, request);

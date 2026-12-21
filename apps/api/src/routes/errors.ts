@@ -12,6 +12,7 @@ export class HttpError extends Error {
 
 /** The same answer for a meeting that does not exist and for one that the user cannot open. */
 export const notFound = () => new HttpError(404, "Not found");
+export const invalidQuery = () => new HttpError(400, "Invalid query");
 export const unknownUser = () => new HttpError(401, "Unknown user");
 
 /** Each other error can contain data, so the browser and the logs get only its name. */
