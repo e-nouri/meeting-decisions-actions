@@ -3,7 +3,7 @@ import { Path } from "@/app/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDay, formatTime } from "@/meetings/format";
-import { type Result, ResultStatus } from "@/results/results";
+import { type Result, ResultOrigin, ResultStatus } from "@/results/results";
 
 // en-CA writes a day as the API does: 2026-10-08.
 const today = () => new Intl.DateTimeFormat("en-CA").format(new Date());
@@ -38,12 +38,16 @@ export function Owner({ result: { owner } }: { result: Result }) {
 }
 
 /** How sure the extraction is. A result that waits needs a person. */
-export function Confidence({ result: { confidence, status, edited } }: { result: Result }) {
+export function Confidence({ result: { confidence, status, edited, origin } }: { result: Result }) {
   return (
     <span className="flex items-center gap-2 tabular-nums">
       {confidence !== null && `${Math.round(confidence * 100)}%`}
       {status === ResultStatus.Waiting && <Badge className="bg-warning text-warning-foreground">To approve</Badge>}
-      {edited && <Badge variant="outline">Corrected</Badge>}
+      {origin === ResultOrigin.Person ? (
+        <Badge variant="outline">Added by a person</Badge>
+      ) : (
+        edited && <Badge variant="outline">Reviewed</Badge>
+      )}
     </span>
   );
 }

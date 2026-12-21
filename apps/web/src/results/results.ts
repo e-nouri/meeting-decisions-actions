@@ -10,6 +10,9 @@ export type ResultKind = (typeof ResultKind)[keyof typeof ResultKind];
 export const ResultStatus = { Waiting: "waiting", Approved: "approved", Rejected: "rejected" } as const;
 export type ResultStatus = (typeof ResultStatus)[keyof typeof ResultStatus];
 
+export const ResultOrigin = { Extraction: "extraction", Person: "person" } as const;
+export type ResultOrigin = (typeof ResultOrigin)[keyof typeof ResultOrigin];
+
 export type Result = {
   id: string;
   kind: ResultKind;
@@ -20,7 +23,11 @@ export type Result = {
   dueDate: string | null;
   done: boolean;
   confidence: number | null;
+  /** A person approved it or changed it. */
   edited: boolean;
+  /** A person added it: the extraction did not find it. */
+  origin: ResultOrigin;
+  canEdit: boolean;
   /** Null when the user cannot read the transcript. */
   quote: { text: string; position: number; startSeconds: number } | null;
   meeting: { id: string; title: string; startedAt: string };

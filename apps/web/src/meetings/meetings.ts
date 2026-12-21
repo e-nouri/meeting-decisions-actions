@@ -20,6 +20,7 @@ export type Meeting = {
 };
 
 export type MeetingDetails = Meeting & {
+  ownerId: string;
   languages: string[];
   participants: { id: string; name: string; title: string }[];
   externalParticipants: { name: string; company: string; title: string }[];

@@ -57,7 +57,7 @@ function MeetingTabs({ meeting }: { meeting: Details }) {
         <TabsTrigger value={Tab.Transcript}>Transcript</TabsTrigger>
       </TabsList>
       <TabsContent value={Tab.Results}>
-        <MeetingResults meetingId={meeting.id} onOpenQuote={openQuote} />
+        <MeetingResults meeting={meeting} onOpenQuote={openQuote} />
       </TabsContent>
       <TabsContent value={Tab.Transcript}>
         <Transcript meeting={meeting} target={target} />

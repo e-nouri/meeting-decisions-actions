@@ -5,6 +5,7 @@ export const ApiRoute = {
   Meetings: "/meetings",
   Actions: "/actions",
   Decisions: "/decisions",
+  Results: "/results",
 } as const;
 export type ApiRoute = (typeof ApiRoute)[keyof typeof ApiRoute];
 
@@ -23,16 +24,27 @@ export class ApiError extends Error {
   }
 }
 
-type Options = { query?: Record<string, string | number>; signal?: AbortSignal };
+type Options = {
+  method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
+  query?: Record<string, string | number>;
+  body?: object;
+  signal?: AbortSignal;
+};
 
 /** Calls the API as the chosen user. */
-export async function callApi<T>(path: ApiPath, { query = {}, signal }: Options = {}): Promise<T> {
+export async function callApi<T>(path: ApiPath, options: Options = {}): Promise<T> {
+  const { method = "GET", query = {}, body, signal } = options;
   const parameters = new URLSearchParams(Object.entries(query).map(([name, value]) => [name, String(value)]));
   const userId = readUserId();
   const response = await fetch(`/api${path}?${parameters}`, {
-    headers: userId ? { [USER_HEADER]: userId } : {},
+    method,
+    headers: {
+      ...(userId && { [USER_HEADER]: userId }),
+      ...(body && { "content-type": "application/json" }),
+    },
+    body: body ? JSON.stringify(body) : null,
     signal: signal ?? null,
   });
   if (!response.ok) throw new ApiError(response.status);
-  return response.json();
+  return response.status === 204 ? (undefined as T) : response.json();
 }

@@ -1,21 +1,26 @@
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
-import { useMemo } from "react";
+import { PlusIcon } from "lucide-react";
+import { useMemo, useState } from "react";
 import { DataGrid, type GridFeatures } from "@/components/data-grid/data-grid";
 import { useGridState } from "@/components/data-grid/grid-state";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MeetingAccess, type MeetingDetails } from "@/meetings/meetings";
 import { Confidence, DueDate, Owner, ResultWithQuote } from "@/results/cells";
 import { ExtractionSummary } from "@/results/extraction-summary";
+import { ResultControls } from "@/results/result-controls";
+import { ResultDialog } from "@/results/result-dialog";
 import { isActive, type Result, ResultKind, useExtraction, useMeetingResults } from "@/results/results";
 
 type OpenQuote = (position: number) => void;
-type MeetingResultsProps = { meetingId: string; onOpenQuote: OpenQuote };
+type MeetingResultsProps = { meeting: MeetingDetails; onOpenQuote: OpenQuote };
 
-export function MeetingResults({ meetingId, onOpenQuote }: MeetingResultsProps) {
-  const { data, isError } = useExtraction(meetingId);
+export function MeetingResults({ meeting, onOpenQuote }: MeetingResultsProps) {
+  const { data, isError } = useExtraction(meeting.id);
   if (!data && !isError) return <Skeleton className="h-60" aria-label="The results load" />;
   const extraction = data?.extraction ?? null;
-  const props = { meetingId, onOpenQuote, extractedAt: extraction?.updatedAt ?? "" };
+  const props = { meeting, onOpenQuote, extractedAt: extraction?.updatedAt ?? "" };
 
   return (
     <div className="flex flex-col gap-4">
@@ -39,7 +44,9 @@ type ResultGridProps = MeetingResultsProps & {
 
 const column = createColumnHelper<GridFeatures, Result>();
 
-function getColumns(kind: ResultKind, title: string, onOpenQuote: OpenQuote): ColumnDef<GridFeatures, Result, any>[] {
+type Columns = ColumnDef<GridFeatures, Result, any>[];
+
+function getColumns(meeting: MeetingDetails, kind: ResultKind, title: string, onOpenQuote: OpenQuote): Columns {
   const text = column.display({
     id: "text",
     header: title,
@@ -52,18 +59,34 @@ function getColumns(kind: ResultKind, title: string, onOpenQuote: OpenQuote): Co
     header: "Confidence",
     cell: ({ row }) => <Confidence result={row.original} />,
   });
-  return kind === ResultKind.Action ? [text, owner, due, confidence] : [text, confidence];
+  const controls = column.display({
+    id: "controls",
+    header: () => <span className="sr-only">Correct</span>,
+    cell: ({ row }) => <ResultControls meeting={meeting} result={row.original} />,
+  });
+  const columns = kind === ResultKind.Action ? [text, owner, due, confidence] : [text, confidence];
+  return meeting.access === MeetingAccess.Shared ? columns : [...columns, controls];
 }
 
-function ResultGrid({ meetingId, kind, title, emptyText, extractedAt, onOpenQuote }: ResultGridProps) {
+function ResultGrid({ meeting, kind, title, emptyText, extractedAt, onOpenQuote }: ResultGridProps) {
   const grid = useGridState({ id: "text", desc: false });
-  const { data, isError, refetch } = useMeetingResults(meetingId, kind, extractedAt, grid);
-  const columns = useMemo(() => getColumns(kind, title, onOpenQuote), [kind, title, onOpenQuote]);
+  const { data, isError, refetch } = useMeetingResults(meeting.id, kind, extractedAt, grid);
+  const columns = useMemo(() => getColumns(meeting, kind, title, onOpenQuote), [meeting, kind, title, onOpenQuote]);
+  const [isAdding, setIsAdding] = useState(false);
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
+        {meeting.access !== MeetingAccess.Shared && (
+          <CardAction>
+            <Button variant="outline" size="sm" onClick={() => setIsAdding(true)}>
+              <PlusIcon data-icon="inline-start" />
+              Add
+            </Button>
+            {isAdding && <ResultDialog meeting={meeting} kind={kind} onClose={() => setIsAdding(false)} />}
+          </CardAction>
+        )}
       </CardHeader>
       <CardContent>
         <DataGrid
