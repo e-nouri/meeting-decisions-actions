@@ -1,21 +1,27 @@
-import { z } from "zod";
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import { createTypeSafeAi } from "@ai-sdk/typesafe-ai";
 import {
-  ChatRole,
+  APICallError,
+  experimental_decide as decide,
+  generateText,
+  InvalidResponseDataError,
+  JSONParseError,
+  NoObjectGeneratedError,
+  Output,
+} from "ai";
+import {
   type ExtractRequest,
   type Extraction,
-  FinishReason,
   type JudgeRequest,
   type Judgement,
   Model,
   ModelFailure,
   ModelRoute,
-  type Question,
-  QuestionType,
   type Questions,
-  ResponseFormat,
+  type Tokens,
 } from "../types/models.ts";
 
-/** A model call that failed. It never has the answer of LiteLLM: that answer can repeat the transcript. */
+/** A model call that failed. It never has the error of the AI SDK: that error contains the transcript. */
 export class ModelError extends Error {
   override name = "ModelError";
   readonly route: ModelRoute;
@@ -30,107 +36,73 @@ export class ModelError extends Error {
   }
 }
 
-const Probability = z.number().min(0).max(1);
-
-const ChatResponse = z.object({
-  choices: z.tuple([z.object({ finish_reason: z.string(), message: z.object({ content: z.string() }) })], z.unknown()),
-  usage: z.object({ prompt_tokens: z.number(), completion_tokens: z.number() }),
-});
-
-function answerSchema(question: Question) {
-  if (question.type === QuestionType.YesNo) {
-    return z.object({ type: z.literal(QuestionType.YesNo), noul: Probability });
-  }
-  const label = z.enum(Object.keys(question.criteria));
-  return z.object({
-    type: z.literal(QuestionType.Choice),
-    choice: label,
-    confidence: Probability,
-    probabilities: z.record(label, Probability),
-  });
-}
-
 /** The only code that calls the models. Each call goes through LiteLLM. */
 export function openModels(options: { url: string; key: string; timeoutMs?: number }) {
-  const { url, key, timeoutMs = 10 * 60_000 } = options;
-
-  async function post<T>(route: ModelRoute, body: unknown, schema: z.ZodType<T>): Promise<T> {
-    let status: number;
-    let text: string;
-    try {
-      const response = await fetch(new URL(route, url), {
-        method: "POST",
-        headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(timeoutMs),
-      });
-      status = response.status;
-      text = await response.text();
-    } catch (error) {
-      const timedOut = error instanceof Error && error.name === "TimeoutError";
-      throw new ModelError(route, timedOut ? ModelFailure.Timeout : ModelFailure.Unavailable);
-    }
-    if (status !== 200) throw new ModelError(route, ModelFailure.Refused, status);
-    return parse(route, text, schema);
-  }
+  const { url, key: apiKey, timeoutMs = 10 * 60_000 } = options;
+  const baseURL = new URL("/v1", url).href;
+  const chat = createOpenAICompatible({ name: "litellm", baseURL, apiKey, supportsStructuredOutputs: true });
+  const systemOne = createTypeSafeAi({ baseURL, apiKey });
+  // No retry here: the queue already tries a failed job again.
+  const limits = () => ({ maxRetries: 0, abortSignal: AbortSignal.timeout(timeoutMs) });
 
   return {
     /** Clairic reads the text and fills the schema. The text is data: only the instructions tell the model what to do. */
     async extract<T>(request: ExtractRequest<T>): Promise<Extraction<T>> {
-      const route = ModelRoute.Chat;
-      const response = await post(
-        route,
-        {
-          model: Model.Extract,
+      return withoutTranscript(ModelRoute.Chat, async () => {
+        const result = await generateText({
+          ...limits(),
+          model: chat(Model.Extract),
           temperature: 0,
-          messages: [
-            { role: ChatRole.System, content: request.instructions },
-            { role: ChatRole.User, content: request.text },
-          ],
-          response_format: {
-            type: ResponseFormat.JsonSchema,
-            json_schema: { name: "extraction", strict: true, schema: z.toJSONSchema(request.schema) },
-          },
-        },
-        ChatResponse,
-      );
-      const [choice] = response.choices;
-      // A cut answer can lose results and still look correct.
-      if (choice.finish_reason !== FinishReason.Stop) throw new ModelError(route, ModelFailure.Incomplete);
-      return {
-        value: parse(route, choice.message.content, request.schema),
-        tokens: { input: response.usage.prompt_tokens, output: response.usage.completion_tokens },
-      };
+          instructions: request.instructions,
+          prompt: request.text,
+          output: Output.object({ schema: request.schema }),
+        });
+        // A cut answer can lose results and still look correct.
+        if (result.finishReason !== "stop") throw new ModelError(ModelRoute.Chat, ModelFailure.Incomplete);
+        return { value: result.output as T, tokens: countTokens(ModelRoute.Chat, result.usage) };
+      });
     },
 
     /** Clef answers typed questions about the state. It gives probabilities and writes no text. */
-    async judge<const Q extends Questions>(request: JudgeRequest<Q>): Promise<Judgement<Q>> {
-      const shape = Object.fromEntries(Object.entries(request.questions).map(([name, q]) => [name, answerSchema(q)]));
-      const response = await post(
-        ModelRoute.SystemOne,
-        { model: Model.Judge, ...request },
-        z.object({
-          answers: z.object(shape),
-          usage: z.object({ input_tokens: z.number(), output_tokens: z.number() }),
-        }),
-      );
-      return {
-        // The schema above comes from the questions, so the answers have these types.
-        answers: response.answers as Judgement<Q>["answers"],
-        tokens: { input: response.usage.input_tokens, output: response.usage.output_tokens },
-      };
+    async judge<const Q extends Questions>({ state, questions }: JudgeRequest<Q>): Promise<Judgement<Q>> {
+      return withoutTranscript(ModelRoute.SystemOne, async () => {
+        const result = await decide({ ...limits(), model: systemOne.decisionModel(Model.Judge), state, questions });
+        return { answers: result.answers, tokens: countTokens(ModelRoute.SystemOne, result.usage) };
+      });
     },
   };
 }
 
-function parse<T>(route: ModelRoute, text: string, schema: z.ZodType<T>): T {
-  let json: unknown;
+type Usage = { inputTokens: number | undefined; outputTokens: number | undefined };
+
+/** We show the tokens to the user, so an answer without them is not complete. */
+function countTokens(route: ModelRoute, { inputTokens, outputTokens }: Usage): Tokens {
+  if (inputTokens === undefined || outputTokens === undefined) throw new ModelError(route, ModelFailure.WrongShape);
+  return { input: inputTokens, output: outputTokens };
+}
+
+/** Replaces each error of the AI SDK. Do not add the first error as the "cause": the logs would print it. */
+async function withoutTranscript<T>(route: ModelRoute, call: () => Promise<T>): Promise<T> {
   try {
-    json = JSON.parse(text);
-  } catch {
-    throw new ModelError(route, ModelFailure.NotJson);
+    return await call();
+  } catch (error) {
+    if (error instanceof ModelError) throw error;
+    const status = APICallError.isInstance(error) && error.statusCode !== 200 ? error.statusCode : undefined;
+    throw new ModelError(route, failureOf(error), status);
   }
-  const result = schema.safeParse(json);
-  if (!result.success) throw new ModelError(route, ModelFailure.WrongShape);
-  return result.data;
+}
+
+function failureOf(error: unknown): ModelFailure {
+  if (error instanceof Error && error.name === "TimeoutError") return ModelFailure.Timeout;
+  if (InvalidResponseDataError.isInstance(error)) return ModelFailure.WrongShape;
+  if (NoObjectGeneratedError.isInstance(error)) {
+    if (error.finishReason !== "stop") return ModelFailure.Incomplete;
+    return JSONParseError.isInstance(error.cause) ? ModelFailure.NotJson : ModelFailure.WrongShape;
+  }
+  if (APICallError.isInstance(error)) {
+    if (error.statusCode === undefined) return ModelFailure.Unavailable;
+    if (error.statusCode !== 200) return ModelFailure.Refused;
+    return JSONParseError.isInstance(error.cause) ? ModelFailure.NotJson : ModelFailure.WrongShape;
+  }
+  return ModelFailure.Unknown;
 }
