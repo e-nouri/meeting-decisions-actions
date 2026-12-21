@@ -43,6 +43,9 @@ services:
     environment:
       # Not a secret: a default for local use. For anything else, set a real key in the shell.
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-local-only-not-a-secret}
+      # LM Studio runs on the host, and it does not check the key.
+      LM_STUDIO_API_BASE: http://host.docker.internal:1234/v1
+      LM_STUDIO_API_KEY: not-used
 
   # No port open to the host.
   postgres:

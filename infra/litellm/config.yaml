@@ -1,7 +1,17 @@
-# The code uses only the alias (model_name). To change the model or the provider, change this file.
+# The code uses only the names on the left (model_name). To change a model, change this file.
+#
+# | Name    | Model        | Endpoint of LiteLLM                                   |
+# | extract | Clairic      | POST /v1/chat/completions, with a JSON schema         |
+# | judge   | Clef         | POST /v1/systemone, with a state and typed questions  |
+#
+# LiteLLM also has POST /v1/extraction for Clairic, but only with the API of Cloudflare.
+# LM Studio does not have this endpoint, so there Clairic works as a chat model.
 model_list:
   - model_name: extract
     litellm_params:
-      model: lm_studio/qwen3.5-9b
+      model: lm_studio/clairic-flash
       extra_body:
-        reasoning_effort: none # with thinking, Qwen used all its tokens before giving an answer
+        reasoning_effort: none # with thinking, it finds nothing
+  - model_name: judge
+    litellm_params:
+      model: lm_studio/cloudflare_clef-flash
