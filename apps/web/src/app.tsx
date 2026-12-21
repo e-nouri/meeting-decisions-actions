@@ -8,6 +8,7 @@ import { useCurrentUser } from "@/login/use-current-user";
 import { useUsers } from "@/login/users";
 import { UsersError } from "@/login/users-error";
 import { EmptyPage } from "@/pages/empty-page";
+import { MeetingsPage } from "@/pages/meetings-page";
 
 export function App() {
   const { data: users, isError, refetch } = useUsers();
@@ -33,7 +34,7 @@ export function App() {
         <Route element={<AppLayout user={user} onChangeUser={logout} />}>
           <Route path={Path.Actions} element={<EmptyPage />} />
           <Route path={Path.Decisions} element={<EmptyPage />} />
-          <Route path={Path.Meetings} element={<EmptyPage />} />
+          <Route path={Path.Meetings} element={<MeetingsPage />} />
           <Route path="*" element={<Navigate to={Path.Actions} replace />} />
         </Route>
       </Routes>
