@@ -8,6 +8,8 @@ This application reads meeting transcripts. It finds the decisions and the actio
 
 Install Podman and `podman-compose`. To run the checks, install Node.js 24 or later and pnpm.
 
+We tested with Podman only. The Compose file uses the standard format, so Docker should also work: replace `podman` with `docker` in the commands.
+
 ## Start
 
 ```sh
