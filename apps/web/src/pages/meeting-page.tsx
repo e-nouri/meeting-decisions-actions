@@ -9,7 +9,8 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/u
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MeetingDetails } from "@/meetings/meeting-details";
-import { type MeetingDetails as Details, useMeeting } from "@/meetings/meetings";
+import { type MeetingDetails as Details, MeetingAccess, useMeeting } from "@/meetings/meetings";
+import { ShareCard } from "@/meetings/share-card";
 import { Transcript } from "@/meetings/transcript";
 import { MeetingResults } from "@/results/meeting-results";
 
@@ -27,7 +28,10 @@ export function MeetingPage() {
       </Button>
       {meeting ? (
         <div className="grid w-full items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
-          <MeetingDetails meeting={meeting} />
+          <div className="flex flex-col gap-4">
+            <MeetingDetails meeting={meeting} />
+            {meeting.access === MeetingAccess.Owner && <ShareCard meetingId={meeting.id} />}
+          </div>
           <MeetingTabs key={meeting.id} meeting={meeting} />
         </div>
       ) : error ? (
