@@ -1,41 +1,43 @@
-# Exercice technique Seedext – Dév full-stack
+# Seedext technical exercise – Full-stack developer
 
 ## Documentation
 
-| Document | Contenu |
+| Document | Contents |
 | --- | --- |
-| [Décisions](docs/DECISIONS.md) | les décisions qui ont compté, et pourquoi |
-| [Utilisation de l’IA](docs/AI_USAGE.md) | outils, délégation, garde-fous, erreur d’un agent |
-| [Prochaine étape](docs/NEXT.md) | la prochaine chose à livrer, et pourquoi |
-| [Notes pour la relecture](docs/NOTES_FOR_REVIEW.md) | points à relire ou à aborder au débrief |
-| [Règles de contribution](docs/CONTRIBUTE.md) | commits, données, agents de code |
+| [Decisions](docs/DECISIONS.md) | the decisions that mattered, and why |
+| [AI usage](docs/AI_USAGE.md) | tools, delegation, guardrails, an agent mistake |
+| [Next](docs/NEXT.md) | the next thing to ship, and why |
+| [Notes for review](docs/NOTES_FOR_REVIEW.md) | points to review or raise at the debrief |
+| [Contributing rules](docs/CONTRIBUTE.md) | commits, data, coding agents |
 
 ## Brief
 
-<!-- TODO: début du brief manquant (blocs 0 à 14 de la page Notion), y compris le titre de la section ci-dessous -->
+Translated from the original French.
 
-- **Modèle.** Utilisez le fournisseur de votre choix, ou un extracteur simulé. Si vous simulez, expliquez ce qui changerait avec un vrai modèle.
-- **Outils IA.** Nous attendons que vous utilisiez des agents de code (Claude Code, Cursor, Copilot ou autre).
-- **Temps.** Comptez 4 à 6 heures de travail, à rendre dans les cinq jours qui suivent la réception de cette page. Nous préférons une tranche étroite et finie à un ensemble large et fragile.
+<!-- TODO: the start of the brief is missing (blocks 0 to 14 of the Notion page), including the heading of the section below -->
 
-## Livrables
+- **Model.** Use the provider of your choice, or a simulated extractor. If you simulate, explain what would change with a real model.
+- **AI tools.** We expect you to use coding agents (Claude Code, Cursor, Copilot or other).
+- **Time.** Allow 4 to 6 hours of work, to be handed in within five days of receiving this page. We prefer a narrow, finished slice to a broad, fragile whole.
 
-1. **Le dépôt Git**, avec son historique réel (pas de squash) et un README qui lance l’application en une commande.
-2. **`DECISIONS.md`**, une page au plus : les décisions qui ont compté dans votre travail, et pourquoi. Le contenu et la forme sont libres ; nous en parlerons au débrief.
-3. **`AI_USAGE.md`**, une demi-page :
-   - les outils utilisés, ce que vous avez délégué et ce que vous avez gardé ;
-   - les consignes et garde-fous donnés à l’agent (fichier d’instructions, tests, vérifications), versionnés dans le dépôt ;
-   - un endroit où l’agent s’est trompé, et comment vous l’avez vu.
-4. **`NEXT.md`**, une demi-page ou du code : la prochaine chose que vous livreriez, et pourquoi celle-là.
+## Deliverables
 
-Pour rendre votre travail, répondez au message qui vous a transmis cette page, avec un lien vers votre dépôt ou une archive qui contient le dossier `.git`.
+1. **The Git repository**, with its real history (no squash) and a README that launches the application in one command.
+2. **`DECISIONS.md`**, one page at most: the decisions that mattered in your work, and why. Content and format are up to you; we will discuss it at the debrief.
+3. **`AI_USAGE.md`**, half a page:
+   - the tools you used, what you delegated and what you kept;
+   - the instructions and guardrails given to the agent (instructions file, tests, checks), versioned in the repository;
+   - one place where the agent got something wrong, and how you spotted it.
+4. **`NEXT.md`**, half a page or code: the next thing you would ship, and why that one.
 
-## Ce que le brief ne dit pas
+To hand in your work, reply to the message that sent you this page, with a link to your repository or an archive that contains the `.git` folder.
 
-Le brief est incomplet exprès. Nous voulons voir comment vous travaillez quand il manque des informations, et nous ne répondrons donc à aucune question de fond avant le débrief. Pour un problème pratique (archive illisible, délai), répondez au message qui vous a transmis cette page.
+## What the brief does not say
 
-## Débrief et évaluation
+The brief is incomplete on purpose. We want to see how you work when information is missing, so we will not answer any substantive question before the debrief. For a practical problem (unreadable archive, deadline), reply to the message that sent you this page.
 
-Le débrief dure une heure, écran partagé, avec vos outils habituels : parcours de votre code, relecture d’une pull request, modification en direct, discussion de conception. Nous vous proposerons un créneau à réception de votre rendu. Gardez votre environnement prêt.
+## Debrief and evaluation
 
-Nous évaluons le jugement produit, la solidité des arbitrages, la protection des données, la façon dont vous dirigez et contrôlez vos agents, et la clarté de vos explications.
+The debrief lasts one hour, with screen sharing and your usual tools: a walkthrough of your code, a pull request review, a live change, a design discussion. We will suggest a time slot once we receive your work. Keep your environment ready.
+
+We evaluate product judgment, the soundness of trade-offs, data protection, how you direct and control your agents, and the clarity of your explanations.
