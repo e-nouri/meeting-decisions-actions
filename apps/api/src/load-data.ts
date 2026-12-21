@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { z } from "zod";
 import { openDatabase } from "./database.ts";
 import { requireEnv } from "./env.ts";
-import type { Prisma } from "./generated/prisma/client.ts";
+import { type Prisma, Role, Source } from "./generated/prisma/client.ts";
 
 const Organizations = z.array(z.strictObject({ id: z.string(), name: z.string(), sector: z.string() }));
 
@@ -15,7 +15,7 @@ const Users = z.array(
     name: z.string(),
     email: z.email(),
     title: z.string(),
-    role: z.enum(["admin", "member"]),
+    role: z.enum(Role),
   }),
 );
 
@@ -31,7 +31,7 @@ const Meetings = z.array(
     external_participants: z.array(z.strictObject({ name: z.string(), company: z.string(), title: z.string() })),
     shared_with: z.array(z.string()),
     language: z.string(),
-    source: z.enum(["assistant", "import"]),
+    source: z.enum(Source),
     transcript: z.string(),
   }),
 );
