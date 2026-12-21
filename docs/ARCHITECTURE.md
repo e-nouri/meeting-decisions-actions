@@ -25,7 +25,7 @@ Solid lines are this version. Dotted lines are possible later: see [Next](NEXT.m
 | Web | shows meetings, decisions and actions | API only | runs, one empty page |
 | API | access rules, starts the jobs, gives their status | PostgreSQL | runs, health route only |
 | Worker | extraction and validation, one job at a time | PostgreSQL, LiteLLM | to add |
-| PostgreSQL | stores the data and the job queue, separates the organizations | nobody | to add |
+| PostgreSQL | stores the data and the job queue, separates the organizations | nobody | runs, no tables yet |
 | LiteLLM | one address for every model | LM Studio, or a cloud model | runs, not connected |
 | LM Studio | runs Qwen on the GPU, outside the containers | nobody | on the developer's machine |
 
