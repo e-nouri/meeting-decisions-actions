@@ -64,6 +64,13 @@ This exercise is typed extraction: a transcript goes in, and a list of fields co
 - **Why not a larger context:** the unit economics. A larger context needs more memory for each call, so one GPU processes fewer meetings at the same time, and each meeting costs more. We did not measure this cost.
 - **What we would try next:** a last pass that merges the duplicates and finds the decisions that changed.
 
+## The owner of an action is found by name
+
+- **What:** the model selects a name in the list of the persons of the meeting. The code then finds the user who has exactly this name.
+- **Why:** it is simple, and it is enough for this exercise. The meetings are small, and no two users have the same name.
+- **Limit:** this does not scale to a real organization. Two persons can have the same name, and the action can then go to the wrong person. A person who did not attend the meeting cannot be the owner.
+- **For production:** use a stable identifier, such as the account from the calendar or the company directory. If more than one person matches, a user must choose.
+
 ## Guardrails: Clef is the gate
 
 Clairic proposes the results. No result becomes an action or a decision before it goes through these steps:
