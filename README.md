@@ -5,6 +5,7 @@
 | Document | Contents |
 | --- | --- |
 | [Decisions](docs/DECISIONS.md) | the decisions that mattered, and why |
+| [Deployment](docs/DEPLOYMENT.md) | on premise, cloud or SaaS, and why the blocks are interchangeable |
 | [AI usage](docs/AI_USAGE.md) | tools, delegation, guardrails, an agent mistake |
 | [Next](docs/NEXT.md) | the next thing to ship, and why |
 | [Notes for review](docs/NOTES_FOR_REVIEW.md) | points to review or raise at the debrief |
