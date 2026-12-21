@@ -12,3 +12,9 @@
 - **Why:** changing the model or the provider is a config change, not a code change. The proxy is also one place to control cost, caching and fallbacks.
 - **First model:** Qwen, running locally in LM Studio, so transcripts stay on the machine.
 - **Trade-off:** one more service to run. Budgets and spend tracking also need a database behind the proxy.
+
+## Podman and Compose
+
+- **What:** the services run in containers with Podman, started together by one `podman compose up`.
+- **Why:** one command starts the whole application. Podman needs no root daemon, and the Compose file keeps to the standard format so it is not tied to Podman.
+- **Exception:** LM Studio runs outside the containers, because it needs the GPU of the machine.
