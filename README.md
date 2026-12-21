@@ -27,6 +27,15 @@ The `.env` file is in the repository. Its passwords are for local use only. To u
 podman compose logs -f worker
 ```
 
+## Unblock an extraction
+
+An extraction is blocked after 3 failed runs, or when a new run would fail again. The user cannot start it again. Correct the cause first, then unblock the meeting.
+
+```sh
+./scripts/unblock.sh          # shows the blocked meetings
+./scripts/unblock.sh m-003    # unblocks one meeting
+```
+
 ## Do the checks
 
 ```sh
