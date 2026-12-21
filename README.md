@@ -62,6 +62,7 @@ podman compose stop
 | [Deployment](docs/DEPLOYMENT.md) | on premise, cloud or SaaS |
 | [Protection specs](tests/PROTECTION.md) | the access rules that we must test |
 | [AI usage](docs/AI_USAGE.md) | the tools, the rules for agents, and a mistake of an agent |
+| [Cost](docs/COST.md) | the tokens, the cost of the AI, and why we host the models |
 | [Next](docs/NEXT.md) | the next steps and their reasons |
 | [Notes for review](docs/NOTES_FOR_REVIEW.md) | the points to discuss |
 | [Contributing rules](docs/CONTRIBUTE.md) | commits, data and agents |
