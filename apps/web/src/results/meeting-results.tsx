@@ -12,7 +12,7 @@ import { ExtractionSummary } from "@/results/extraction-summary";
 import { ResultControls } from "@/results/result-controls";
 import { ResultDialog } from "@/results/result-dialog";
 import { StartExtraction } from "@/results/start-extraction";
-import { isActive, type Result, ResultKind, useExtraction, useMeetingResults } from "@/results/results";
+import { ExtractionStatus, isActive, type Result, ResultKind, useExtraction, useMeetingResults } from "@/results/results";
 
 type OpenQuote = (position: number) => void;
 type MeetingResultsProps = { meeting: MeetingDetails; onOpenQuote: OpenQuote };
@@ -21,6 +21,8 @@ export function MeetingResults({ meeting, onOpenQuote }: MeetingResultsProps) {
   const { data, isError } = useExtraction(meeting.id);
   if (!data && !isError) return <Skeleton className="h-60" aria-label="The results load" />;
   const extraction = data?.extraction ?? null;
+  // Only a finished extraction can say that the meeting has nothing.
+  const place = extraction?.status === ExtractionStatus.Done ? "in this meeting" : "yet";
   const props = { meeting, onOpenQuote, extractedAt: extraction?.updatedAt ?? "" };
 
   return (
@@ -33,8 +35,8 @@ export function MeetingResults({ meeting, onOpenQuote }: MeetingResultsProps) {
       </div>
       {!isActive(extraction) && (
         <>
-          <ResultGrid {...props} kind={ResultKind.Decision} title="Decisions" emptyText="No decision in this meeting." />
-          <ResultGrid {...props} kind={ResultKind.Action} title="Actions" emptyText="No action in this meeting." />
+          <ResultGrid {...props} kind={ResultKind.Decision} title="Decisions" emptyText={`No decision ${place}.`} />
+          <ResultGrid {...props} kind={ResultKind.Action} title="Actions" emptyText={`No action ${place}.`} />
         </>
       )}
     </div>
