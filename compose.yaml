@@ -10,12 +10,14 @@ services:
     build: { context: ., dockerfile: apps/api/Dockerfile }
     ports: ["127.0.0.1:3001:3001"]
 
-  # Runs once: applies the migrations and creates the queue, then stops. The only one that owns the tables.
+  # Runs once: applies the migrations, creates the queue and loads the data, then stops. The only one that owns the tables.
   migrate:
     image: seedext-migrate
     build: { context: ., dockerfile: apps/api/Dockerfile, target: migrate }
     environment:
       MIGRATION_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-local-only}@postgres:5432/meetings
+      DATA_DIR: /data
+    volumes: ["./seedext-exercice-data:/data:ro"]
     depends_on:
       postgres: { condition: service_healthy }
 

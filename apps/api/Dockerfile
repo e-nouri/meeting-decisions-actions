@@ -6,7 +6,7 @@ WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
 
-# Runs once before the others: applies the migrations and creates the queue.
+# Runs once before the others: applies the migrations, creates the queue and loads the data.
 FROM base AS migrate
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 RUN pnpm install --frozen-lockfile --filter api
@@ -15,7 +15,7 @@ COPY apps/api apps/api
 WORKDIR /repo/apps/api
 RUN node_modules/.bin/prisma generate
 USER node
-CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node src/setup-queue.ts"]
+CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node src/setup-queue.ts && node src/load-data.ts"]
 
 # The API and the worker. compose.yaml gives the worker its own command.
 FROM base
