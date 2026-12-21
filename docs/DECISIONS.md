@@ -26,6 +26,13 @@
 - **Why Prisma:** typed queries and versioned migrations.
 - **Trade-off:** one more container. Prisma does not manage row-level security, so we write the policies in SQL inside the migrations, and each request must tell the database which organization it is for.
 
+## Long tasks go through a queue in PostgreSQL
+
+- **What:** the API saves a job and answers at once. A separate worker does the extraction, with pg-boss as the queue.
+- **Why:** a two-hour meeting needs several model calls, too long for one HTTP request. pg-boss gives retries and survives restarts, and we already have PostgreSQL.
+- **Why not Temporal yet:** it needs several more services. We would switch when ingestion becomes a real chain, such as audio, transcription, extraction, then notification.
+- **Rules:** a job can run twice without duplicates. It contains only identifiers, never transcript text.
+
 ## LiteLLM proxy between the app and the models
 
 - **What:** the code only knows an alias, such as `extract`. LiteLLM maps it to the real model.
