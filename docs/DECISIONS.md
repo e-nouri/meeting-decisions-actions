@@ -2,7 +2,7 @@
 
 ## Assumptions
 
-- **What we build.** The brief does not say it. The data contains meetings and the brief speaks of an extractor. So the application extracts the decisions and the actions of each meeting, with an owner, a date and a quote when the meeting gives them.
+- **What we build.** The exercise asks for the actions and the decisions of each meeting, which a user can review, correct and share. We add the owner, the date and a quote from the transcript, when the meeting gives them. The user can then check each result.
 - **Privacy comes first.** The transcripts contain personal data, including medical details and salaries. The exercise data is synthetic, but real meetings would look the same.
 - **The target is on premise.** The client hosts the application, and no transcript has to leave their network. We choose blocks that can run there.
 - **Cloud stays possible.** The brief does not say where this will be deployed, so no block should lock us in.
