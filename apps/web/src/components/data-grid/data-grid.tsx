@@ -26,6 +26,7 @@ type DataGridProps<Row extends RowData> = {
   isError: boolean;
   onRetry: () => void;
   emptyText: string;
+  hasSearch?: boolean;
 };
 
 const noRows: never[] = [];
@@ -33,7 +34,7 @@ const ariaSort = { asc: "ascending", desc: "descending" } as const;
 
 /** TanStack Table with the table of shadcn. The API gives one page at a time, already sorted. */
 export function DataGrid<Row extends RowData>(props: DataGridProps<Row>) {
-  const { label, columns, state, page, isError, onRetry, emptyText } = props;
+  const { label, columns, state, page, isError, onRetry, emptyText, hasSearch = true } = props;
   const table = useTable({
     features,
     columns,
@@ -50,14 +51,16 @@ export function DataGrid<Row extends RowData>(props: DataGridProps<Row>) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Input
-        type="search"
-        className="max-w-xs"
-        placeholder="Search"
-        aria-label={`Search: ${label}`}
-        value={state.search}
-        onChange={(event) => state.setSearch(event.target.value)}
-      />
+      {hasSearch && (
+        <Input
+          type="search"
+          className="max-w-xs"
+          placeholder="Search"
+          aria-label={`Search: ${label}`}
+          value={state.search}
+          onChange={(event) => state.setSearch(event.target.value)}
+        />
+      )}
       <div className="overflow-hidden rounded-md border">
         <Table aria-label={label} aria-busy={!page && !isError}>
           <TableHeader className="bg-muted">
