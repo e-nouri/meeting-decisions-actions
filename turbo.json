@@ -3,7 +3,8 @@
   "tasks": {
     "dev": { "cache": false, "persistent": true },
     "build": { "outputs": ["dist/**"] },
-    "typecheck": {},
-    "test": {}
+    "generate": { "inputs": ["prisma/schema.prisma"], "outputs": ["src/generated/**"] },
+    "typecheck": { "dependsOn": ["generate"] },
+    "test": { "dependsOn": ["generate"] }
   }
 }

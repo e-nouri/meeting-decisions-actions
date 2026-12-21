@@ -10,8 +10,10 @@ COPY apps/api/package.json apps/api/
 FROM base AS migrate
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 RUN pnpm install --frozen-lockfile --filter api
+COPY tsconfig.base.json ./
 COPY apps/api apps/api
 WORKDIR /repo/apps/api
+RUN node_modules/.bin/prisma generate
 USER node
 CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node src/setup-queue.ts"]
 
@@ -20,6 +22,7 @@ FROM base
 # The store of pnpm stays out of the image: it would be a second copy of each package.
 RUN --mount=type=cache,target=/pnpm-store pnpm install --store-dir /pnpm-store --frozen-lockfile --prod --filter api
 COPY apps/api/src apps/api/src
+COPY --from=migrate /repo/apps/api/src/generated apps/api/src/generated
 WORKDIR /repo/apps/api
 USER node
 EXPOSE 3001

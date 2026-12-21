@@ -3,5 +3,6 @@
 **/dist
 **/.turbo
 **/.env
+**/src/generated
 docs
 seedext-exercice-data*

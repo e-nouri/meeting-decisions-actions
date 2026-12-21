@@ -4,3 +4,4 @@ dist/
 *.tsbuildinfo
 .env.*
 seedext-exercice-data.zip
+apps/api/src/generated/
