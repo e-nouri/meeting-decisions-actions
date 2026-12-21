@@ -39,14 +39,14 @@ services:
     image: seedext-litellm
     build: ./infra/litellm
     environment:
-      # Not a secret: a default for local use. Set a real key in .env for anything else.
+      # Not a secret: a default for local use. For anything else, set a real key in the shell.
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-local-only-not-a-secret}
 
   # No port open to the host.
   postgres:
     image: postgres:18.7
     environment:
-      # Not secrets: defaults for local use. Set real passwords in .env for anything else.
+      # Not secrets: defaults for local use. For anything else, set real passwords in the shell.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:-local-only-app}
       POSTGRES_DB: meetings
