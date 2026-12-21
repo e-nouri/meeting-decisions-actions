@@ -1,6 +1,11 @@
 import { readUserId } from "@/login/current-user-id";
 
-export const ApiRoute = { Users: "/users", Meetings: "/meetings" } as const;
+export const ApiRoute = {
+  Users: "/users",
+  Meetings: "/meetings",
+  Actions: "/actions",
+  Decisions: "/decisions",
+} as const;
 export type ApiRoute = (typeof ApiRoute)[keyof typeof ApiRoute];
 
 /** A route, or one item below it. */
