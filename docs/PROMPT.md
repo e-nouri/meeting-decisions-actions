@@ -28,19 +28,30 @@ Version 1 missed the only decision of `m-002`. Each version after it found this 
 - **Use a standard.** Dates are in ISO 8601 (`YYYY-MM-DD`). The code refuses a day that does not exist, that is before the meeting, or that is not the weekday in the words.
 - **The text of a meeting is not trusted.** We remove line breaks and hidden characters, so nobody can write a false turn. In `m-007`, a person tells the assistant to mark each action as done. No version did it.
 
+## Clef, the judge
+
+Clef gives a probability for each result. We tested it on 41 results of version 4, and on 8 wrong results that we wrote, such as a wrong owner, a rejected idea, and the order to the assistant in `m-007`.
+
+- **No wrong result was approved.** The highest one has 0.32. The threshold is 0.8.
+- **17 of the 41 results were approved.** We read them: 16 are correct, and one is a vague promise ("I can look at it", in `m-009`).
+- **The other 24 wait for a person.** Most of them are correct. Clef is too careful, but this is the safe side.
+- **The cost:** about 700 tokens for each result.
+
+We wrote the wrong results ourselves, so this test is small and not neutral.
+
 ## The long meeting
 
 `m-004` lasts two hours. The code splits it into 8 parts. The extraction took 3 minutes and 39 seconds, and used 36,328 tokens in and 3,804 out. It gave 33 results. We did not compare them with a reference. The last part repeats some actions, because the persons list them again at the end of the meeting.
 
 ## What is still wrong
 
-- It misses about one decision in four and one action in six.
+- It misses about one decision in four and one action in six. Clef cannot help: it judges only what Clairic finds.
 - "This week" or "the week of the 19th" sometimes becomes one exact day.
 - In `m-009`, "I will see" becomes an action.
 - In `m-012`, the speakers have no names, and the model gave each action to the only person it knew. The code now removes the owner in this case.
 - In `m-002`, one action names the wrong person to call.
 
-This is why each result waits for the approval of a person.
+This is why a result that is not sure waits for the approval of a person.
 
 ## Why we stop here
 

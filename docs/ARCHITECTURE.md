@@ -25,7 +25,7 @@ Solid lines are this version. Dotted lines are possible later: see [Next](NEXT.m
 | --- | --- | --- | --- |
 | Web | shows meetings, decisions and actions | API only | runs |
 | API | access rules, starts the jobs, gives their status | PostgreSQL | runs |
-| Worker | extraction and validation, one job at a time | PostgreSQL, LiteLLM | runs, extracts with Clairic, does not call Clef yet |
+| Worker | extraction and validation, one job at a time | PostgreSQL, LiteLLM | runs, extracts with Clairic, judges with Clef |
 | PostgreSQL | stores the data and the job queue, separates the organizations | nobody | runs, with the 12 meetings |
 | LiteLLM | one address for every model | LM Studio, or a cloud model | runs, configured for LM Studio |
 | LM Studio | runs Clairic and Clef on the GPU, outside the containers | nobody | on the developer's machine |

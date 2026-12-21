@@ -13,7 +13,8 @@ Points to review or raise at the debrief, added as the work goes.
 - **What:** `judge` uses `experimental_decide`. The SDK calls this function experimental, so an update can change it. `extract` uses the normal `generateText`.
 - **Why:** decision models such as Clef are recent. Clef came out in October 2026, and the tools are still changing.
 - **How we limit the risk:** only `apps/api/src/models/client.ts` calls the SDK. Its tests check the requests and the errors, so run them after each update.
-- **Not tested yet:** the tests use a fake LiteLLM, not the real models.
+- **Tested by hand:** the tests use a fake LiteLLM. We also called both real models through LiteLLM and LM Studio.
+- **Limit of LM Studio:** it refuses a call to Clef above 512 tokens. So the code sends a short passage, and one question for each call.
 
 ## The models
 

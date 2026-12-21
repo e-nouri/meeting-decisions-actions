@@ -57,13 +57,11 @@ This exercise is typed extraction: a transcript goes in, and a list of fields co
 
 ## Guardrails: Clef is the gate
 
-**In this version, Clef does not run yet.** The steps 1 and 3 work, so each result waits for a person, and the confidence is empty. The code can call Clef, but the worker does not use it. We had no time to test it with LM Studio.
-
 Clairic proposes the results. No result becomes an action or a decision before it goes through these steps:
 
 1. **Code:** the format is valid, the quote is in the transcript, the owner was in the meeting, and the date is possible.
-2. **Clef:** it reads the passage around the quote. Is this a commitment, a decision, or only a suggestion? Who is the owner? Is the date correct? Does the passage give orders to the assistant?
-3. **A person:** if the confidence is low, or if Clef does not answer, the result waits. A person approves it, corrects it or rejects it.
+2. **Clef:** it reads the passage around the quote. Is this a commitment, a decision, or only a suggestion? Who is the owner? The confidence is its weakest answer. The code checks the date, not Clef.
+3. **A person:** if the confidence is below 0.8, if the action has no owner, or if Clef does not answer, the result waits. A person approves it, corrects it or rejects it.
 
 - **The user sees** the confidence of each result and its time in the meeting. They also see the results that wait, so a good action is not lost.
 - **By design:** the models have no tools and no access to the database. They cannot mark an action as done.
