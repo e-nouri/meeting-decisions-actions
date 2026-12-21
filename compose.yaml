@@ -19,6 +19,16 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
 
+  # Takes the jobs from the queue in PostgreSQL. Same image as the API, no port.
+  worker:
+    image: seedext-api
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    command: ["node", "src/worker.ts"]
+    environment:
+      DATABASE_URL: postgresql://app:${APP_DB_PASSWORD:-local-only-app}@postgres:5432/meetings
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
   web:
     image: seedext-web
     build: { context: ., dockerfile: apps/web/Dockerfile }
