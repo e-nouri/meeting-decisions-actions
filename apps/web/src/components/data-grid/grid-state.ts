@@ -8,8 +8,8 @@ export type SortDirection = (typeof SortDirection)[keyof typeof SortDirection];
 export type Page<T> = { items: T[]; total: number };
 
 /** The page, the sort and the search of a grid. The API does the work: "query" is what to send. */
-export function useGridState(firstSort: { id: string; desc: boolean }, pageSize = 20) {
-  const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize });
+export function useGridState(firstSort: { id: string; desc: boolean }, pageSize = 20, firstPage = 0) {
+  const [pagination, setPagination] = useState<PaginationState>({ pageIndex: firstPage, pageSize });
   const [sorting, setSorting] = useState<SortingState>([firstSort]);
   const [search, setSearch] = useState("");
   const sort = sorting[0] ?? firstSort;
