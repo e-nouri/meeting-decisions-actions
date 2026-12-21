@@ -30,6 +30,7 @@
 
 - **Git hooks:** types, lint, formatting and the commit message format are checked before each commit. An agent gets the same feedback as a person, without waiting.
 - **CI:** once the tests are in place, every change runs them, starting with the protection tests. Hooks can be skipped; CI cannot, so it decides what gets merged.
+- **Reports:** CI publishes the test results and the coverage of each change. Coverage shows what nobody tested; it does not prove that the tests are good.
 
 ## If we go to the cloud: infrastructure as code
 
