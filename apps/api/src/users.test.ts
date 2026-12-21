@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { after, describe, test } from "node:test";
 import { buildApp } from "./app.ts";
 import { forOrganization, openDatabase } from "./database/client.ts";
-import { ApiRoute, LoginUser } from "./types.ts";
+import { ApiRoute } from "./types/api.ts";
+import { LoginUser } from "./types/users.ts";
 
 const url = process.env.DATABASE_URL;
 

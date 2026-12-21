@@ -2,7 +2,7 @@
 import pg from "pg";
 import { PgBoss } from "pg-boss";
 import { requireEnv } from "../config/env.ts";
-import { Queue } from "../types.ts";
+import { Queue } from "../types/queue.ts";
 
 const connectionString = requireEnv("MIGRATION_DATABASE_URL");
 
