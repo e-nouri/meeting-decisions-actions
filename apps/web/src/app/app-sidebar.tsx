@@ -1,9 +1,11 @@
 import { MessagesSquareIcon } from "lucide-react";
 import { Link } from "react-router";
+import { NavUser, type NavUserProps } from "@/app/nav-user";
 import { Path, pages, useCurrentPage } from "@/app/navigation";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
@@ -16,7 +18,7 @@ import {
 
 // From the shadcn block "sidebar-07": the menu shrinks to icons.
 // "inset" puts the page in a rounded frame, also when the menu is small.
-export function AppSidebar() {
+export function AppSidebar(props: NavUserProps) {
   const { setOpenMobile } = useSidebar();
   const current = useCurrentPage();
   const close = () => setOpenMobile(false);
@@ -59,6 +61,9 @@ export function AppSidebar() {
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter>
+        <NavUser {...props} />
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   );

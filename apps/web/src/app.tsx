@@ -6,13 +6,13 @@ import { useCurrentUser } from "@/login/use-current-user";
 import { EmptyPage } from "@/pages/empty-page";
 
 export function App() {
-  const { user, login } = useCurrentUser();
+  const { user, login, logout } = useCurrentUser();
   if (!user) return <LoginPage onLogin={login} />;
 
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<AppLayout />}>
+        <Route element={<AppLayout user={user} onChangeUser={logout} />}>
           <Route path={Path.Actions} element={<EmptyPage />} />
           <Route path={Path.Decisions} element={<EmptyPage />} />
           <Route path={Path.Meetings} element={<EmptyPage />} />
