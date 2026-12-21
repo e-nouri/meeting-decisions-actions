@@ -44,8 +44,16 @@ Solid lines are this version. Dotted lines are possible later: see [Next](NEXT.m
 2. The worker takes the job and tells PostgreSQL which organization it is for.
 3. It splits a long transcript into parts that fit the model, and sends them to the `extract` alias.
 4. Zod validates each answer. An answer that does not match the schema is never stored as a result.
-5. The worker saves each part, so a retry does not start from zero. It then merges the parts and replaces the previous result.
-6. Meanwhile, the web page asks the API for the status every few seconds.
+5. The code compares each result with the transcript. Then the `judge` alias gives its confidence. If it does not answer, the results wait for a person.
+6. The worker saves each part, so a retry does not start from zero. It then merges the parts and replaces the previous result. It keeps what a person changed.
+7. Meanwhile, the web page asks the API for the status every few seconds.
+
+**When an extraction fails**
+
+1. The queue tries a temporary failure again, at most 3 times. For example, the model is not available.
+2. If the worker dies, it gives no more signs of life. The queue sees it in about one minute, and starts the job again.
+3. After the last try, the state is `failed`. The page shows the reason, and the user can start again.
+4. After 3 failed runs, or if a new run would fail again, the state is `blocked`. The API answers 409, and only `scripts/unblock.sh` releases the meeting.
 
 ## The model endpoints
 
