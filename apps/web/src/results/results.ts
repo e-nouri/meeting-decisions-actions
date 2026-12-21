@@ -72,13 +72,13 @@ export function useExtraction(meetingId: string) {
   });
 }
 
-/** Asks for an extraction. The answer is the new state, so the page starts to follow it at once. */
+/** Asks for an extraction, then reads its state again: the page starts to follow it. */
 export function useStartExtraction(meetingId: string) {
   const client = useQueryClient();
   const path = `${meetingPath(meetingId)}/extraction` as const;
   return useMutation({
-    mutationFn: () => callApi<{ extraction: Extraction | null }>(path, { method: "POST" }),
-    onSuccess: (state) => client.setQueryData([readUserId(), path], state),
+    mutationFn: () => callApi<void>(path, { method: "POST" }),
+    onSuccess: () => client.invalidateQueries({ queryKey: [readUserId(), path] }),
   });
 }
 

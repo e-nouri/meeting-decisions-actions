@@ -46,5 +46,7 @@ export async function callApi<T>(path: ApiPath, options: Options = {}): Promise<
     signal: signal ?? null,
   });
   if (!response.ok) throw new ApiError(response.status);
-  return response.status === 204 ? (undefined as T) : response.json();
+  // Some answers have no content, for example when a share stops.
+  const text = await response.text();
+  return text ? JSON.parse(text) : (undefined as T);
 }
