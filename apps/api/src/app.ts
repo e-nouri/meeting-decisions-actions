@@ -2,6 +2,7 @@ import Fastify from "fastify";
 import type { PrismaClient } from "./generated/prisma/client.ts";
 import { hideInternalErrors } from "./routes/errors.ts";
 import { healthRoutes } from "./routes/health.ts";
+import { meetingRoutes } from "./routes/meetings.ts";
 import { userRoutes } from "./routes/users.ts";
 
 /** Puts the routes together. commands/server.ts starts it. */
@@ -10,5 +11,6 @@ export function buildApp(database: PrismaClient) {
   hideInternalErrors(app);
   healthRoutes(app);
   userRoutes(app, database);
+  meetingRoutes(app, database);
   return app;
 }
