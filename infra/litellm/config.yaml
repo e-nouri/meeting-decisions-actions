@@ -1,0 +1,7 @@
+# The code uses only the alias (model_name). To change the model or the provider, change this file.
+model_list:
+  - model_name: extract
+    litellm_params:
+      model: lm_studio/qwen3.5-9b
+      extra_body:
+        reasoning_effort: none # with thinking, Qwen used all its tokens before giving an answer
