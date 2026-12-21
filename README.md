@@ -19,7 +19,7 @@ podman compose up -d --build
 | Web page | http://127.0.0.1:4173 |
 | API | http://127.0.0.1:3001/health |
 
-You do not need a `.env` file. The default passwords are for local use only. To change them, set `POSTGRES_PASSWORD`, `APP_DB_PASSWORD` and `LITELLM_MASTER_KEY` in `.env` before the first start.
+The `.env` file is in the repository. Its passwords are for local use only. To use other values, set the variables in the shell before the first start.
 
 ## See the logs
 
