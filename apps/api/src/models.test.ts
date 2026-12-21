@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import { type TestContext, test } from "node:test";
 import { z } from "zod";
 import { ModelError, openModels } from "./models.ts";
+import { ChatRole, FinishReason, Model, ModelFailure, ModelRoute, QuestionType } from "./types.ts";
 
 const SECRET = "Le salaire proposé est de 52 000 euros";
 const schema = z.object({ actions: z.array(z.string()) });
@@ -11,8 +12,8 @@ const extraction = { instructions: "Find the actions.", text: SECRET, schema };
 const gate = {
   state: SECRET,
   questions: {
-    committed: { type: "noul", instructions: "Does a person accept to do this?" },
-    owner: { type: "choice", instructions: "Who does it?", criteria: { lea: "Léa", none: "not clear" } },
+    committed: { type: QuestionType.YesNo, instructions: "Does a person accept to do this?" },
+    owner: { type: QuestionType.Choice, instructions: "Who does it?", criteria: { lea: "Léa", none: "not clear" } },
   },
 } as const;
 
@@ -35,15 +36,15 @@ async function fakeLiteLLM(t: TestContext, answer: unknown, options: { status?: 
   return { seen, models: openModels({ url, key: "test-key", timeoutMs: options.silent ? 100 : 5_000 }) };
 }
 
-const chat = (content: string, finish_reason = "stop") => ({
+const chat = (content: string, finish_reason: FinishReason = FinishReason.Stop) => ({
   choices: [{ finish_reason, message: { content } }],
   usage: { prompt_tokens: 100, completion_tokens: 20 },
 });
 const judged = (owner: object) => ({
-  answers: { committed: { type: "noul", noul: 0.9 }, owner },
+  answers: { committed: { type: QuestionType.YesNo, noul: 0.9 }, owner },
   usage: { input_tokens: 50, output_tokens: 2 },
 });
-const lea = { type: "choice", choice: "lea", confidence: 0.8, probabilities: { lea: 0.8, none: 0.2 } };
+const lea = { type: QuestionType.Choice, choice: "lea", confidence: 0.8, probabilities: { lea: 0.8, none: 0.2 } };
 
 test("extract sends the schema to the extract model and gives the value and the tokens", async (t) => {
   const { seen, models } = await fakeLiteLLM(t, chat('{"actions":["Call Paul"]}'));
@@ -51,9 +52,9 @@ test("extract sends the schema to the extract model and gives the value and the 
     value: { actions: ["Call Paul"] },
     tokens: { input: 100, output: 20 },
   });
-  assert.equal(seen.path, "/v1/chat/completions");
+  assert.equal(seen.path, ModelRoute.Chat);
   assert.equal(seen.key, "Bearer test-key");
-  assert.equal(seen.body.model, "extract");
+  assert.equal(seen.body.model, Model.Extract);
   assert.deepEqual(seen.body.response_format.json_schema.schema.required, ["actions"]);
 });
 
@@ -61,8 +62,8 @@ test("extract keeps the transcript out of the instructions", async (t) => {
   const { seen, models } = await fakeLiteLLM(t, chat('{"actions":[]}'));
   await models.extract(extraction);
   assert.deepEqual(seen.body.messages, [
-    { role: "system", content: "Find the actions." },
-    { role: "user", content: SECRET },
+    { role: ChatRole.System, content: "Find the actions." },
+    { role: ChatRole.User, content: SECRET },
   ]);
 });
 
@@ -72,43 +73,48 @@ test("judge sends the questions to the judge model and gives the probabilities",
   assert.equal(answers.committed.noul, 0.9);
   assert.equal(answers.owner.choice, "lea");
   assert.deepEqual(tokens, { input: 50, output: 2 });
-  assert.equal(seen.path, "/v1/systemone");
-  assert.deepEqual(seen.body, { model: "judge", ...gate });
+  assert.equal(seen.path, ModelRoute.SystemOne);
+  assert.deepEqual(seen.body, { model: Model.Judge, ...gate });
 });
 
-const refused: [string, unknown, { status?: number; silent?: boolean }?][] = [
-  ["an error status that repeats the transcript", { error: SECRET }, { status: 400 }],
-  ["an answer that is not JSON", SECRET],
-  ["an answer with another shape", { text: SECRET }],
-  ["no answer in time", "", { silent: true }],
+const refused: [string, ModelFailure, unknown, { status?: number; silent?: boolean }?][] = [
+  ["an error status that repeats the transcript", ModelFailure.Refused, { error: SECRET }, { status: 400 }],
+  ["an answer that is not JSON", ModelFailure.NotJson, SECRET],
+  ["an answer with another shape", ModelFailure.WrongShape, { text: SECRET }],
+  ["no answer in time", ModelFailure.Timeout, "", { silent: true }],
 ];
-for (const [name, answer, options] of refused) {
+for (const [name, failure, answer, options] of refused) {
   test(`both calls refuse ${name}, and do not repeat it`, async (t) => {
     const { models } = await fakeLiteLLM(t, answer, options);
     for (const call of [() => models.extract(extraction), () => models.judge(gate)]) {
-      await assert.rejects(call, (error) => error instanceof ModelError && !`${error.stack}`.includes(SECRET));
+      await assert.rejects(call, (error) => {
+        assert(error instanceof ModelError);
+        assert.equal(error.failure, failure);
+        assert(!`${error.stack}`.includes(SECRET));
+        return true;
+      });
     }
   });
 }
 
 test("extract refuses a cut answer, also when it is correct JSON", async (t) => {
-  const { models } = await fakeLiteLLM(t, chat('{"actions":[]}', "length"));
-  await assert.rejects(models.extract(extraction), /not complete/);
+  const { models } = await fakeLiteLLM(t, chat('{"actions":[]}', FinishReason.Length));
+  await assert.rejects(models.extract(extraction), { failure: ModelFailure.Incomplete });
 });
 
 test("extract refuses a result that does not match the schema", async (t) => {
   const { models } = await fakeLiteLLM(t, chat(JSON.stringify({ actions: SECRET })));
-  await assert.rejects(models.extract(extraction), /does not match the schema$/);
+  await assert.rejects(models.extract(extraction), { failure: ModelFailure.WrongShape });
 });
 
 test("judge refuses a missing answer and a label that we did not give", async (t) => {
   for (const owner of [undefined, { ...lea, choice: "hugo" }, { ...lea, confidence: 7 }]) {
     const { models } = await fakeLiteLLM(t, judged(owner as object));
-    await assert.rejects(models.judge(gate), /does not match the schema$/);
+    await assert.rejects(models.judge(gate), { failure: ModelFailure.WrongShape });
   }
 });
 
 test("a LiteLLM that is off gives a ModelError", async () => {
   const models = openModels({ url: "http://127.0.0.1:1", key: "test-key" });
-  await assert.rejects(models.judge(gate), new ModelError("/v1/systemone: LiteLLM is not available"));
+  await assert.rejects(models.judge(gate), { failure: ModelFailure.Unavailable });
 });

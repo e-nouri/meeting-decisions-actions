@@ -1,11 +1,12 @@
 import { requireEnv } from "./env.ts";
-import { EXTRACT_QUEUE, ExtractJob, openQueue } from "./queue.ts";
+import { openQueue } from "./queue.ts";
+import { ExtractJob, Queue } from "./types.ts";
 
 const boss = openQueue(requireEnv("DATABASE_URL"));
 await boss.start();
 
 // One job at a time: the local model does not fit twice in memory.
-await boss.work(EXTRACT_QUEUE, { batchSize: 1 }, async ([job]) => {
+await boss.work(Queue.Extract, { batchSize: 1 }, async ([job]) => {
   if (!job) return;
   const { meetingId } = ExtractJob.parse(job.data);
   console.log(`job ${job.id}: meeting ${meetingId}`);

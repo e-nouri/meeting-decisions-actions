@@ -2,15 +2,15 @@
 import pg from "pg";
 import { PgBoss } from "pg-boss";
 import { requireEnv } from "./env.ts";
-import { EXTRACT_QUEUE } from "./queue.ts";
+import { Queue } from "./types.ts";
 
 const connectionString = requireEnv("MIGRATION_DATABASE_URL");
 
 const boss = new PgBoss({ connectionString, supervise: false, schedule: false });
 boss.on("error", (error) => console.error("queue error:", error.message));
 await boss.start();
-if (!(await boss.getQueue(EXTRACT_QUEUE))) {
-  await boss.createQueue(EXTRACT_QUEUE, { retryLimit: 3, retryDelay: 10, retryBackoff: true, expireInSeconds: 3600 });
+if (!(await boss.getQueue(Queue.Extract))) {
+  await boss.createQueue(Queue.Extract, { retryLimit: 3, retryDelay: 10, retryBackoff: true, expireInSeconds: 3600 });
 }
 await boss.stop();
 
