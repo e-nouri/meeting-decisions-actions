@@ -2,8 +2,6 @@
 
 Translated from the original French.
 
-<!-- TODO: the start of the brief is missing (blocks 0 to 14 of the Notion page), including the heading of the section below -->
-
 - **Model.** Use the provider of your choice, or a simulated extractor. If you simulate, explain what would change with a real model.
 - **AI tools.** We expect you to use coding agents (Claude Code, Cursor, Copilot or other).
 - **Time.** Allow 4 to 6 hours of work, to be handed in within five days of receiving this page. We prefer a narrow, finished slice to a broad, fragile whole.
