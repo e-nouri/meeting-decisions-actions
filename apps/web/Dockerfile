@@ -10,5 +10,6 @@ COPY apps/web apps/web
 RUN pnpm --filter web build
 
 FROM nginxinc/nginx-unprivileged:stable-alpine
+COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /repo/apps/web/dist /usr/share/nginx/html
 EXPOSE 8080
