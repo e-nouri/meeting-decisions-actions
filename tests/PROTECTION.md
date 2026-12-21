@@ -1,6 +1,6 @@
 # Protection specs
 
-Not implemented yet. Each line becomes one test.
+Each line becomes one test. The tests for 3, 4 and 5 are in [isolation.test.ts](../apps/api/src/isolation.test.ts). The others are not written yet.
 
 | # | When | Then |
 | --- | --- | --- |
