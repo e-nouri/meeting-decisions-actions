@@ -87,6 +87,14 @@ Clairic proposes the results. No result becomes an action or a decision before i
 - **What does not change:** the login says who the user is. Our backend decides which meetings they can open.
 - **Trade-off:** on premise keeps the data in, but the client has more services to run and update.
 
+## A share gives the results, not the transcript
+
+- **What:** a colleague who receives a meeting sees its details, decisions and actions. They do not see the transcript or the quotes. Only the owner and the participants see them.
+- **Why:** the brief asks to share the actions and the decisions. It does not say if a share includes the transcript, so we chose the strict reading.
+- **Privacy:** a transcript contains much more than its results, such as side remarks, medical details and salaries. To share a list of actions must not show all of that.
+- **We can open it later, but not close it:** nobody can take back what a person already read.
+- **Trade-off:** the colleague cannot compare a result with the words of the meeting. Later, the owner could choose for each share: the results only, or the transcript too.
+
 ## No real login in this version
 
 - **What:** a "sign in as" list, where you pick one of the users from the data.
