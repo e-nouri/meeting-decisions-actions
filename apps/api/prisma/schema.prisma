@@ -21,6 +21,29 @@ enum Source {
   import
 }
 
+enum ExtractionStatus {
+  queued
+  running
+  done
+  failed
+}
+
+enum ResultKind {
+  decision
+  action
+}
+
+enum ResultStatus {
+  waiting
+  approved
+  rejected
+}
+
+enum ResultOrigin {
+  extraction
+  person
+}
+
 model Organization {
   id       String    @id
   name     String
@@ -42,6 +65,7 @@ model User {
   owned          Meeting[]
   participations MeetingParticipant[]
   shares         MeetingShare[]
+  results        Result[]
 
   @@unique([id, organizationId])
   @@index([organizationId])
@@ -63,6 +87,8 @@ model Meeting {
   participants         MeetingParticipant[]
   shares               MeetingShare[]
   turns                Turn[]
+  extraction           Extraction?
+  results              Result[]
 
   @@unique([id, organizationId])
   @@index([organizationId, startedAt])
@@ -97,15 +123,65 @@ model MeetingShare {
 
 // One row for each time someone speaks. A result can then point to the exact place it comes from.
 model Turn {
-  meetingId      String  @map("meeting_id")
+  meetingId      String   @map("meeting_id")
   position       Int
-  organizationId String  @map("organization_id")
+  organizationId String   @map("organization_id")
   speaker        String
-  startSeconds   Float   @map("start_seconds")
-  endSeconds     Float   @map("end_seconds")
+  startSeconds   Float    @map("start_seconds")
+  endSeconds     Float    @map("end_seconds")
   text           String
-  meeting        Meeting @relation(fields: [meetingId, organizationId], references: [id, organizationId])
+  meeting        Meeting  @relation(fields: [meetingId, organizationId], references: [id, organizationId])
+  results        Result[]
 
   @@id([meetingId, position])
   @@map("turns")
+}
+
+// The last extraction of a meeting. The worker writes it, the API reads it.
+model Extraction {
+  meetingId      String           @id @map("meeting_id")
+  organizationId String           @map("organization_id")
+  status         ExtractionStatus
+  model          String?
+  inputTokens    Int              @default(0) @map("input_tokens")
+  outputTokens   Int              @default(0) @map("output_tokens")
+  // A short reason, never the text of the transcript or the answer of the model.
+  failure        String?
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  meeting        Meeting          @relation(fields: [meetingId, organizationId], references: [id, organizationId])
+
+  @@unique([meetingId, organizationId])
+  @@map("extractions")
+}
+
+// A decision or an action. The worker adds the rows with the origin "extraction". The users change them.
+// A new extraction deletes only the rows with the origin "extraction" and no edited_at.
+model Result {
+  id             String       @id @default(dbgenerated("gen_random_uuid()"))
+  meetingId      String       @map("meeting_id")
+  organizationId String       @map("organization_id")
+  kind           ResultKind
+  // "waiting": the confidence is low or the owner is not clear. A person must approve it.
+  status         ResultStatus
+  origin         ResultOrigin
+  text           String
+  // The owner is a user, or a name when the person is not a user or is not clear.
+  ownerId        String?      @map("owner_id")
+  ownerName      String?      @map("owner_name")
+  dueDate        DateTime?    @map("due_date") @db.Date
+  doneAt         DateTime?    @map("done_at") @db.Timestamptz
+  // The exact words, and the turn that contains them.
+  quote          String?
+  turnPosition   Int?         @map("turn_position")
+  confidence     Float?
+  editedAt       DateTime?    @map("edited_at") @db.Timestamptz
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  meeting        Meeting      @relation(fields: [meetingId, organizationId], references: [id, organizationId])
+  owner          User?        @relation(fields: [ownerId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  turn           Turn?        @relation(fields: [meetingId, turnPosition], references: [meetingId, position], onDelete: Restrict)
+
+  @@index([meetingId])
+  @@index([ownerId])
+  @@map("results")
 }
