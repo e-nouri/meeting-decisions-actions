@@ -32,5 +32,5 @@ The application talks to standards, not to products. We can then replace a block
 | Block | On premise (our assumption) | On AWS | On Azure |
 | --- | --- | --- | --- |
 | Login | Keycloak or Zitadel, self-hosted | Cognito, one less service to run | Entra ID, one less service to run |
-| Models | Qwen on the client's own GPU | Bedrock, through LiteLLM | Azure OpenAI, through LiteLLM |
+| Models | Clairic and Clef on the client's own GPU | Bedrock, through LiteLLM | Azure OpenAI, through LiteLLM |
 | LLM observability | Phoenix, self-hosted | Phoenix, self-hosted | Phoenix, self-hosted |

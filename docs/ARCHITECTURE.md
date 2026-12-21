@@ -9,8 +9,9 @@ flowchart LR
   api -->|SQL through Prisma| db[(PostgreSQL<br/>row-level security)]
   db -->|jobs, through pg-boss| worker[Worker<br/>same image as the API]
   worker -->|results| db
-  worker -->|alias: extract| llm[LiteLLM<br/>proxy]
-  llm -->|local by default| qwen[Qwen<br/>in LM Studio]
+  worker -->|extract, judge| llm[LiteLLM<br/>proxy]
+  llm -->|extract| clairic[Clairic<br/>in LM Studio]
+  llm -->|judge| clef[Clef<br/>in LM Studio]
   llm -.->|by configuration| cloud[Cloud model]
   api -.->|traces| otel[OpenTelemetry<br/>Collector]
   worker -.->|traces| otel
@@ -26,8 +27,8 @@ Solid lines are this version. Dotted lines are possible later: see [Next](NEXT.m
 | API | access rules, starts the jobs, gives their status | PostgreSQL | runs, health route only |
 | Worker | extraction and validation, one job at a time | PostgreSQL, LiteLLM | runs, takes jobs, extraction not written |
 | PostgreSQL | stores the data and the job queue, separates the organizations | nobody | runs, tables and policies ready, no meetings loaded |
-| LiteLLM | one address for every model | LM Studio, or a cloud model | runs, not connected |
-| LM Studio | runs Qwen on the GPU, outside the containers | nobody | on the developer's machine |
+| LiteLLM | one address for every model | LM Studio, or a cloud model | runs, configured for LM Studio |
+| LM Studio | runs Clairic and Clef on the GPU, outside the containers | nobody | on the developer's machine |
 
 ## How they connect
 
@@ -45,6 +46,17 @@ Solid lines are this version. Dotted lines are possible later: see [Next](NEXT.m
 4. Zod validates each answer. An answer that does not match the schema is never stored as a result.
 5. The worker saves each part, so a retry does not start from zero. It then merges the parts and replaces the previous result.
 6. Meanwhile, the web page asks the API for the status every few seconds.
+
+## The model endpoints
+
+The code calls LiteLLM and uses only the names. The file `infra/litellm/config.yaml` gives the real model.
+
+| Name | Model | Endpoint of LiteLLM | Input | Output |
+| --- | --- | --- | --- | --- |
+| `extract` | Clairic | `POST /v1/chat/completions` | the transcript and a JSON schema | the decisions and the actions |
+| `judge` | Clef | `POST /v1/systemone` | the passage and typed questions | a probability for each answer |
+
+LiteLLM also has `POST /v1/extraction`, which gives the confidence and the position of each value. It works only with the API of Cloudflare. LM Studio does not have it, so our code finds the position of the quote.
 
 ## Rules between the blocks
 
