@@ -1,0 +1,111 @@
+// Every table has organization_id, so that row-level security can protect each one directly.
+// The foreign keys include it too: a row cannot point to a meeting of another organization.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  admin
+  member
+}
+
+enum Source {
+  assistant
+  import
+}
+
+model Organization {
+  id       String    @id
+  name     String
+  sector   String
+  users    User[]
+  meetings Meeting[]
+
+  @@map("organizations")
+}
+
+model User {
+  id             String               @id
+  organizationId String               @map("organization_id")
+  name           String
+  email          String               @unique
+  title          String
+  role           Role
+  organization   Organization         @relation(fields: [organizationId], references: [id])
+  owned          Meeting[]
+  participations MeetingParticipant[]
+  shares         MeetingShare[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId])
+  @@map("users")
+}
+
+model Meeting {
+  id                   String               @id
+  organizationId       String               @map("organization_id")
+  title                String
+  startedAt            DateTime             @map("started_at") @db.Timestamptz
+  durationMinutes      Int                  @map("duration_minutes")
+  ownerId              String               @map("owner_id")
+  externalParticipants Json                 @map("external_participants")
+  languages            String[]
+  source               Source
+  organization         Organization         @relation(fields: [organizationId], references: [id])
+  owner                User                 @relation(fields: [ownerId, organizationId], references: [id, organizationId])
+  participants         MeetingParticipant[]
+  shares               MeetingShare[]
+  turns                Turn[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, startedAt])
+  @@map("meetings")
+}
+
+model MeetingParticipant {
+  meetingId      String  @map("meeting_id")
+  userId         String  @map("user_id")
+  organizationId String  @map("organization_id")
+  meeting        Meeting @relation(fields: [meetingId, organizationId], references: [id, organizationId])
+  user           User    @relation(fields: [userId, organizationId], references: [id, organizationId])
+
+  @@id([meetingId, userId])
+  @@index([userId])
+  @@map("meeting_participants")
+}
+
+// organization_id is the one of the meeting. The user can belong to another organization, as in m-010:
+// we keep the share as it was given to us, and row-level security makes it useless.
+model MeetingShare {
+  meetingId      String  @map("meeting_id")
+  userId         String  @map("user_id")
+  organizationId String  @map("organization_id")
+  meeting        Meeting @relation(fields: [meetingId, organizationId], references: [id, organizationId])
+  user           User    @relation(fields: [userId], references: [id])
+
+  @@id([meetingId, userId])
+  @@index([userId])
+  @@map("meeting_shares")
+}
+
+// One row for each time someone speaks. A result can then point to the exact place it comes from.
+model Turn {
+  meetingId      String  @map("meeting_id")
+  position       Int
+  organizationId String  @map("organization_id")
+  speaker        String
+  startSeconds   Float   @map("start_seconds")
+  endSeconds     Float   @map("end_seconds")
+  text           String
+  meeting        Meeting @relation(fields: [meetingId, organizationId], references: [id, organizationId])
+
+  @@id([meetingId, position])
+  @@map("turns")
+}
