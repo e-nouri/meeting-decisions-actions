@@ -33,12 +33,7 @@
 
 ## The deployment target decides the blocks
 
-| Block | On premise (our assumption) | On AWS | On Azure |
-| --- | --- | --- | --- |
-| Login | Keycloak or Zitadel, self-hosted | Cognito, one less service to run | Entra ID, one less service to run |
-| Models | Qwen on the client's own GPU | Bedrock, through LiteLLM | Azure OpenAI, through LiteLLM |
-| LLM observability | Phoenix, self-hosted | Phoenix, self-hosted | Phoenix, self-hosted |
-
+- **What:** login and models change with the target. [Deployment](DEPLOYMENT.md) lists the options for on premise, AWS and Azure.
 - **Why it can change:** all these login options support OpenID Connect, so the application depends on the standard, not on the product.
 - **What does not change:** the login says who the user is. Our backend decides which meetings they can open.
 - **Trade-off:** on premise keeps the data in, but the client has more services to run and update.
@@ -47,4 +42,4 @@
 
 - **What:** a "sign in as" list, where you pick one of the users from the data.
 - **Why:** lack of time. We kept the hours for the access rules, which a real login would not replace.
-- **Limit:** anyone can pick any user, so this version must not hold real meetings. A real login comes from the table above.
+- **Limit:** anyone can pick any user, so this version must not hold real meetings. The options for a real login are in [Deployment](DEPLOYMENT.md).

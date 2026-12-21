@@ -26,3 +26,11 @@ The application talks to standards, not to products. We can then replace a block
 - **Isolation is always on.** Every read checks the organization, even with one client per installation. The SaaS is then not a special case, and there is no separate version to secure.
 - **No lock-in.** A client can move from SaaS to a dedicated environment, or change model provider.
 - **Trade-off:** we give up some features that only one cloud offers, and we must test each combination we support.
+
+## Options for each target
+
+| Block | On premise (our assumption) | On AWS | On Azure |
+| --- | --- | --- | --- |
+| Login | Keycloak or Zitadel, self-hosted | Cognito, one less service to run | Entra ID, one less service to run |
+| Models | Qwen on the client's own GPU | Bedrock, through LiteLLM | Azure OpenAI, through LiteLLM |
+| LLM observability | Phoenix, self-hosted | Phoenix, self-hosted | Phoenix, self-hosted |
