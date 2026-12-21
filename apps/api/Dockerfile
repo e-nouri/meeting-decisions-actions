@@ -22,6 +22,8 @@ FROM base
 # The store of pnpm stays out of the image: it would be a second copy of each package.
 RUN --mount=type=cache,target=/pnpm-store pnpm install --store-dir /pnpm-store --frozen-lockfile --prod --filter api
 COPY apps/api/src apps/api/src
+# Some tests need the real database, so they run in this container.
+COPY apps/api/tests apps/api/tests
 COPY --from=migrate /repo/apps/api/src/generated apps/api/src/generated
 WORKDIR /repo/apps/api
 USER node

@@ -1,11 +1,11 @@
 // It needs the real database with the exercise data:
-//   podman compose exec api node --test src/routes/users.test.ts
+//   podman compose exec api node --test tests/routes/users.test.ts
 import assert from "node:assert/strict";
 import { after, describe, test } from "node:test";
-import { buildApp } from "../app.ts";
-import { forOrganization, openDatabase } from "../database/client.ts";
-import { ApiRoute } from "../types/api.ts";
-import { LoginUser } from "../types/users.ts";
+import { buildApp } from "../../src/app.ts";
+import { forOrganization, openDatabase } from "../../src/database/client.ts";
+import { ApiRoute } from "../../src/types/api.ts";
+import { LoginUser } from "../../src/types/users.ts";
 
 const url = process.env.DATABASE_URL;
 

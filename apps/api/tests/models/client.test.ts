@@ -3,8 +3,8 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { type TestContext, test } from "node:test";
 import { z } from "zod";
-import { ModelError, openModels } from "./client.ts";
-import { ChatRole, FinishReason, Model, ModelFailure, ModelRoute, QuestionType } from "../types/models.ts";
+import { ModelError, openModels } from "../../src/models/client.ts";
+import { ChatRole, FinishReason, Model, ModelFailure, ModelRoute, QuestionType } from "../../src/types/models.ts";
 
 const SECRET = "Le salaire proposé est de 52 000 euros";
 const schema = z.object({ actions: z.array(z.string()) });
