@@ -28,7 +28,7 @@ services:
   # Takes the jobs from the queue in PostgreSQL. Same image as the API, no port.
   worker:
     image: seedext-api
-    build: { context: ., dockerfile: apps/api/Dockerfile }
+    pull_policy: never # the "api" service builds it
     command: ["node", "src/commands/worker.ts"]
     environment:
       DATABASE_URL: postgresql://app:${APP_DB_PASSWORD:-local-only-app}@postgres:5432/meetings
