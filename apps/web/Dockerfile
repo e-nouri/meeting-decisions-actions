@@ -10,6 +10,8 @@ COPY apps/web apps/web
 RUN pnpm --filter web build
 
 FROM nginxinc/nginx-unprivileged:stable-alpine
-COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+# The image fills the template at the start. This setting gives it the address of the DNS server.
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
+COPY apps/web/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /repo/apps/web/dist /usr/share/nginx/html
 EXPOSE 8080

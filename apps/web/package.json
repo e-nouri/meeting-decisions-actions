@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "API_URL=${API_URL:-http://127.0.0.1:3001} vite",
     "build": "vite build",
     "typecheck": "tsc"
   },

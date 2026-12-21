@@ -38,6 +38,8 @@ services:
   web:
     image: seedext-web
     build: { context: ., dockerfile: apps/web/Dockerfile }
+    environment:
+      API_URL: ${API_URL:?set it in .env}
     ports: ["127.0.0.1:4173:8080"]
 
   # No port open to the host: only the API will call it.
