@@ -7,3 +7,9 @@
 - **Why this first:** without it, we cannot tell why an extraction is wrong, slow or expensive, or whether a new model or prompt is better.
 - **Why a collector:** the application sends to one place. We can change the observability tool without changing the code.
 - **Data protection:** traces carry identifiers and measurements, not transcript text, prompts or answers.
+
+## Then: analytics and error reporting in the frontend
+
+- **Error reporting:** know when a screen breaks for a user, with the release and the steps that led to it.
+- **Analytics:** see which results people open, correct or ignore. This tells us whether the extraction is useful, which traces cannot.
+- **Data protection:** no meeting titles, names or transcript text in events or error reports.
