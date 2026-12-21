@@ -1,5 +1,11 @@
 # Decisions
 
+## Assumptions
+
+- **Privacy comes first.** The transcripts contain personal data, including medical details and salaries. The exercise data is synthetic, but real meetings would look the same.
+- **The target is on premise.** The client hosts the application, and no transcript has to leave their network. We choose blocks that can run there.
+- **Cloud stays possible.** The brief we have does not say where this will be deployed, so no block should lock us in.
+
 ## Python backend, React frontend
 
 - **Backend:** Python with Pydantic. Everything a model returns is validated against a schema before we store or show it.
