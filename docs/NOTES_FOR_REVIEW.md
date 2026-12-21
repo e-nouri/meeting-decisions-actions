@@ -44,3 +44,10 @@ We use LM Studio 0.4.30 on a Mac with an M1 Max and 32 GB of memory. The other s
 4. Make sure that `lms ps` shows the two names of the table. LiteLLM uses these names.
 
 To use other models, change `infra/litellm/config.yaml`.
+
+## The cost of an extraction is zero with LM Studio
+
+- **Why:** LM Studio returns the tokens in and out, but no cost. The model runs on our machine, so nobody charges for a token. We give these models a price of zero in `infra/litellm/config.yaml`.
+- **What we really pay:** the machine. See [Cost](COST.md).
+- **If we change the provider:** LiteLLM calculates the cost of each call and returns it with the answer. We change the model in the config and remove the price of zero. The code does not change.
+- **If LiteLLM does not know the price:** it returns no cost. The page then says that the cost is not known. It does not show zero.
