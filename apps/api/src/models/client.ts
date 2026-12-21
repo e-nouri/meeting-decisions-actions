@@ -36,6 +36,14 @@ export class ModelError extends Error {
   }
 }
 
+/** False when the same call would give the same failure: a new try would only use tokens. */
+export function canTryAgain({ failure, status }: ModelError): boolean {
+  if (failure === ModelFailure.Refused) return status === undefined || status === 429 || status >= 500;
+  return failure === ModelFailure.Unavailable || failure === ModelFailure.Timeout;
+}
+
+export type Models = ReturnType<typeof openModels>;
+
 /** The only code that calls the models. Each call goes through LiteLLM. */
 export function openModels(options: { url: string; key: string; timeoutMs?: number }) {
   const { url, key: apiKey, timeoutMs = 10 * 60_000 } = options;

@@ -33,8 +33,11 @@ services:
     command: ["node", "src/commands/worker.ts"]
     environment:
       DATABASE_URL: postgresql://app:${APP_DB_PASSWORD:-local-only-app}@postgres:5432/meetings
+      LITELLM_URL: http://litellm:4000
+      LITELLM_KEY: ${LITELLM_MASTER_KEY:-sk-local-only-not-a-secret}
     depends_on:
       migrate: { condition: service_completed_successfully }
+      litellm: { condition: service_started }
 
   web:
     image: seedext-web
@@ -43,7 +46,7 @@ services:
       API_URL: ${API_URL:?set it in .env}
     ports: ["127.0.0.1:4173:8080"]
 
-  # No port open to the host: only the API will call it.
+  # No port open to the host: only the worker calls it.
   litellm:
     image: seedext-litellm
     build: ./infra/litellm
