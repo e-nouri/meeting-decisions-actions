@@ -1,0 +1,323 @@
+[
+  {
+    "meetingId": "m-001",
+    "status": "done",
+    "inputTokens": 2140,
+    "outputTokens": 612,
+    "results": [
+      {
+        "kind": "decision",
+        "text": "Couper le livrable en deux lots : les entrepôts le 16 novembre, le transport début décembre.",
+        "quote": "D'accord, donc on part sur deux lots.",
+        "confidence": 0.95
+      },
+      {
+        "kind": "decision",
+        "text": "Visiter seulement Rouen, Le Mans et Tours. Traiter les trois autres entrepôts par questionnaire.",
+        "quote": "Alors on se limite à ces trois-là. Rouen, Le Mans, Tours.",
+        "confidence": 0.94
+      },
+      {
+        "kind": "decision",
+        "text": "Enregistrer l'atelier, avec l'accord du client.",
+        "quote": "Oui, avec leur accord.",
+        "confidence": 0.71
+      },
+      {
+        "kind": "action",
+        "text": "Envoyer le questionnaire aux six responsables d'entrepôt.",
+        "ownerId": "u-103",
+        "dueDate": "2026-10-08",
+        "quote": "je l'envoie jeudi au plus tard",
+        "confidence": 0.96
+      },
+      {
+        "kind": "action",
+        "text": "Obtenir de Paul Nguyen les exports de l'ERP pour 2025.",
+        "ownerId": "u-107",
+        "dueDate": "2026-10-07",
+        "quote": "Mercredi, d'accord. Je l'appelle dès que j'ai ton mail.",
+        "confidence": 0.92
+      },
+      {
+        "kind": "action",
+        "text": "Adapter la grille d'analyse des coûts de transport et la présenter.",
+        "ownerId": "u-104",
+        "dueDate": "2026-10-12",
+        "quote": "Lundi prochain, je vous la présente au point hebdo.",
+        "confidence": 0.93
+      },
+      {
+        "kind": "action",
+        "text": "Appeler Bernard Collin pour fixer la salle et l'horaire de l'atelier.",
+        "ownerId": "u-102",
+        "dueDate": "2026-10-06",
+        "quote": "Je l'appelle demain matin pour caler ça.",
+        "confidence": 0.95
+      },
+      {
+        "kind": "action",
+        "text": "Confirmer au client le découpage en deux lots.",
+        "ownerId": "u-102",
+        "dueDate": null,
+        "quote": "C'est décidé, je le confirme au client.",
+        "confidence": 0.83
+      }
+    ]
+  },
+  {
+    "meetingId": "m-002",
+    "status": "done",
+    "inputTokens": 1620,
+    "outputTokens": 498,
+    "results": [
+      {
+        "kind": "decision",
+        "text": "Valider la grille des coûts de transport et ne plus la modifier.",
+        "quote": "On la valide comme ça et on ne la retouche plus",
+        "confidence": 0.97
+      },
+      {
+        "kind": "action",
+        "text": "Appeler Tours et Orléans pour obtenir leurs réponses au questionnaire.",
+        "ownerId": "u-103",
+        "dueDate": "2026-10-13",
+        "quote": "Oui, je les appelle demain.",
+        "confidence": 0.95
+      },
+      {
+        "kind": "action",
+        "text": "Rappeler Paul Nguyen et obtenir les fichiers de l'ERP.",
+        "ownerId": "u-107",
+        "dueDate": "2026-10-14",
+        "quote": "Je le rappelle mardi matin. Mercredi au plus tard pour les fichiers.",
+        "confidence": 0.94
+      },
+      {
+        "kind": "action",
+        "text": "Intégrer les tarifs 2026 des transporteurs dans la grille.",
+        "ownerId": "u-104",
+        "dueDate": "2026-10-16",
+        "quote": "Je les intègre d'ici vendredi.",
+        "confidence": 0.96
+      },
+      {
+        "kind": "action",
+        "text": "Fixer la visite de Rouen dans la semaine du 19 octobre.",
+        "ownerId": "u-102",
+        "dueDate": null,
+        "quote": "Je cale ça la semaine du 19 avec le responsable d'entrepôt.",
+        "confidence": 0.86
+      },
+      {
+        "kind": "action",
+        "text": "Rédiger le compte rendu de l'atelier.",
+        "ownerId": "u-103",
+        "dueDate": null,
+        "quote": "Je dirais milieu de semaine prochaine, sans garantie.",
+        "confidence": 0.62
+      }
+    ]
+  },
+  {
+    "meetingId": "m-003",
+    "status": "done",
+    "inputTokens": 1705,
+    "outputTokens": 561,
+    "results": [
+      {
+        "kind": "decision",
+        "text": "Abandonner le découpage en deux lots : un seul livrable, le 30 novembre.",
+        "quote": "Donc on abandonne le découpage en deux lots. Un seul livrable, le lundi 30 novembre.",
+        "confidence": 0.98
+      },
+      {
+        "kind": "decision",
+        "text": "Repousser la visite de Tours en novembre, avant le 15.",
+        "quote": "Alors Tours passe en novembre, je trouve une date.",
+        "confidence": 0.9
+      },
+      {
+        "kind": "action",
+        "text": "Envoyer un planning en un seul lot.",
+        "ownerId": "u-104",
+        "dueDate": "2026-10-21",
+        "quote": "Je vous envoie un planning en un seul lot mercredi.",
+        "confidence": 0.97
+      },
+      {
+        "kind": "action",
+        "text": "Prévenir Camille du décalage de la facturation de novembre.",
+        "ownerId": "u-102",
+        "dueDate": "2026-10-19",
+        "quote": "Et moi je préviens Camille aujourd'hui",
+        "confidence": 0.95
+      },
+      {
+        "kind": "action",
+        "text": "Nettoyer et consolider les données de l'ERP.",
+        "ownerId": "u-107",
+        "dueDate": "2026-10-23",
+        "quote": "Je consolide tout pour vendredi.",
+        "confidence": 0.96
+      },
+      {
+        "kind": "action",
+        "text": "Trouver une date pour la visite de Tours.",
+        "ownerId": "u-102",
+        "dueDate": null,
+        "quote": "je trouve une date",
+        "confidence": 0.84
+      },
+      {
+        "kind": "action",
+        "text": "Terminer le compte rendu de l'atelier.",
+        "ownerId": "u-103",
+        "dueDate": null,
+        "quote": "J'en suis à la moitié de l'enregistrement.",
+        "confidence": 0.58
+      }
+    ]
+  },
+  {
+    "meetingId": "m-006",
+    "status": "done",
+    "inputTokens": 1980,
+    "outputTokens": 640,
+    "results": [
+      {
+        "kind": "decision",
+        "text": "Répondre à l'appel d'offres de Harwich avec Linden Advisory, qui dirige : 60 % pour eux, 40 % pour nous.",
+        "quote": "Then sixty-forty works for us. I'll need it in writing.",
+        "confidence": 0.9
+      },
+      {
+        "kind": "decision",
+        "text": "Ouvrir un poste de consultant senior.",
+        "quote": "Alors on ouvre un poste de consultant senior. Un seul.",
+        "confidence": 0.95
+      },
+      {
+        "kind": "decision",
+        "text": "Accepter la proposition salariale de Sophie Garnier pour Théo Marchand.",
+        "quote": "D'accord pour la proposition de Sophie, telle quelle.",
+        "confidence": 0.93
+      },
+      {
+        "kind": "action",
+        "text": "Envoyer à Sarah Whitfield notre partie de la réponse.",
+        "ownerId": "u-108",
+        "dueDate": "2026-10-23",
+        "quote": "Je t'envoie notre partie vendredi.",
+        "confidence": 0.95
+      },
+      {
+        "kind": "action",
+        "text": "Confirmer par écrit à Sarah Whitfield le partage 60/40.",
+        "ownerId": "u-106",
+        "dueDate": "2026-10-20",
+        "quote": "Oui, je lui envoie un mail aujourd'hui.",
+        "confidence": 0.95
+      },
+      {
+        "kind": "action",
+        "text": "Envoyer trois références de ports britanniques.",
+        "ownerName": "Sarah Whitfield",
+        "dueDate": "2026-10-31",
+        "quote": "I'll share our three UK port references by the end of the month",
+        "confidence": 0.88
+      },
+      {
+        "kind": "action",
+        "text": "Publier l'annonce du poste de consultant senior.",
+        "ownerId": "u-106",
+        "dueDate": "2026-10-29",
+        "quote": "Je publie l'annonce avant le 30.",
+        "confidence": 0.94
+      },
+      {
+        "kind": "action",
+        "text": "Annoncer à Théo Marchand la proposition acceptée.",
+        "ownerId": "u-105",
+        "dueDate": "2026-10-23",
+        "quote": "Je le lui annonce cette semaine.",
+        "confidence": 0.92
+      }
+    ]
+  },
+  {
+    "meetingId": "m-008",
+    "status": "done",
+    "inputTokens": 640,
+    "outputTokens": 18,
+    "results": []
+  },
+  {
+    "meetingId": "m-009",
+    "status": "failed",
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "failure": "LiteLLM is not available",
+    "results": []
+  },
+  {
+    "meetingId": "m-011",
+    "status": "done",
+    "inputTokens": 1890,
+    "outputTokens": 530,
+    "results": [
+      {
+        "kind": "decision",
+        "text": "Limiter à deux les tickets en cours par personne.",
+        "quote": "Je propose une limite : deux tickets en cours par personne, pas plus.",
+        "confidence": 0.95
+      },
+      {
+        "kind": "decision",
+        "text": "Déplacer le point quotidien à 9 h 15 à partir de lundi.",
+        "quote": "Neuf heures et quart, à partir de lundi.",
+        "confidence": 0.96
+      },
+      {
+        "kind": "action",
+        "text": "Reprendre avec les gestionnaires les critères d'acceptation des six récits du prochain sprint.",
+        "ownerId": "u-203",
+        "dueDate": "2026-10-27",
+        "quote": "Vous les aurez avant le sprint planning.",
+        "confidence": 0.9
+      },
+      {
+        "kind": "action",
+        "text": "Automatiser les déploiements en recette.",
+        "ownerId": "u-209",
+        "dueDate": "2026-11-06",
+        "quote": "Alors c'est fait d'ici la fin du sprint, le 6 novembre.",
+        "confidence": 0.96
+      },
+      {
+        "kind": "action",
+        "text": "Préparer la démo du parcours complet pour le comité de pilotage.",
+        "ownerId": "u-202",
+        "dueDate": "2026-11-03",
+        "quote": "Oui, je la prépare.",
+        "confidence": 0.93
+      },
+      {
+        "kind": "action",
+        "text": "Fournir à Julien Petit un jeu de données propre pour la démo.",
+        "ownerId": "u-209",
+        "dueDate": null,
+        "quote": "Tu l'auras.",
+        "confidence": 0.78
+      },
+      {
+        "kind": "action",
+        "text": "Relancer l'éditeur au sujet du deuxième environnement de test.",
+        "ownerName": "Julien ?",
+        "dueDate": null,
+        "quote": "On laisse ça à Julien alors.",
+        "confidence": 0.41
+      }
+    ]
+  }
+]
