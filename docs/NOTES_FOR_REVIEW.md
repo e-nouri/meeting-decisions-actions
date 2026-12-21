@@ -7,3 +7,32 @@ Points to review or raise at the debrief, added as the work goes.
 - **Why:** you can start the project with one command, without a setup step.
 - **Is it safe?** The file contains only local passwords. The database and LiteLLM have no port open to the host.
 - **In a real project:** `.env` is not in Git. The secrets come from a secret manager.
+
+## The models
+
+| Work | Model | File |
+| --- | --- | --- |
+| Extraction | `clairic-flash` (9B) | [Xylolabs/clairic-flash-GGUF](https://huggingface.co/Xylolabs/clairic-flash-GGUF), `Q4_K_S`, 6.3 GB |
+| Gate | `cloudflare_clef-flash` (9B) | [bartowski/Cloudflare_clef-flash-GGUF](https://huggingface.co/bartowski/Cloudflare_clef-flash-GGUF), `Q4_K_S`, 6.7 GB |
+
+We use LM Studio 0.4.30 on a Mac with an M1 Max and 32 GB of memory. The other services start without LM Studio.
+
+1. Install LM Studio.
+2. Download the models. Select `Q4_K_S`.
+
+   ```sh
+   lms get --select https://huggingface.co/Xylolabs/clairic-flash-GGUF
+   lms get --select https://huggingface.co/bartowski/Cloudflare_clef-flash-GGUF
+   ```
+
+3. Load the models and start the server.
+
+   ```sh
+   lms load clairic-flash -c 8192
+   lms load cloudflare_clef-flash -c 8192
+   lms server start
+   ```
+
+4. Make sure that `lms ps` shows the two names of the table. LiteLLM uses these names.
+
+To use other models, change `infra/litellm/config.yaml`.
