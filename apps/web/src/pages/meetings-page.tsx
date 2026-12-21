@@ -1,28 +1,33 @@
 import { createColumnHelper } from "@tanstack/react-table";
+import { Link } from "react-router";
+import { Path } from "@/app/navigation";
 import { DataGrid, type GridFeatures } from "@/components/data-grid/data-grid";
 import { useGridState } from "@/components/data-grid/grid-state";
 import { Card } from "@/components/ui/card";
 import { AccessBadge } from "@/meetings/access-badge";
+import { formatDate, formatMinutes } from "@/meetings/format";
 import { type Meeting, MeetingSort, useMeetings } from "@/meetings/meetings";
-
-const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
 const column = createColumnHelper<GridFeatures, Meeting>();
 const columns = column.columns([
   column.accessor("title", {
     id: MeetingSort.Title,
     header: "Meeting",
-    cell: ({ getValue }) => <span className="font-medium">{getValue()}</span>,
+    cell: ({ row, getValue }) => (
+      <Link to={`${Path.Meetings}/${row.original.id}`} className="font-medium underline-offset-4 hover:underline">
+        {getValue()}
+      </Link>
+    ),
   }),
   column.accessor("startedAt", {
     id: MeetingSort.StartedAt,
     header: "Date",
-    cell: ({ getValue }) => dateFormat.format(new Date(getValue())),
+    cell: ({ getValue }) => formatDate(getValue()),
   }),
   column.accessor("durationMinutes", {
     id: MeetingSort.Duration,
     header: "Duration",
-    cell: ({ getValue }) => `${getValue()} min`,
+    cell: ({ getValue }) => formatMinutes(getValue()),
   }),
   column.accessor("owner", { header: "Owner", enableSorting: false }),
   column.accessor("access", {

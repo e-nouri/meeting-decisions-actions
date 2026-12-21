@@ -19,10 +19,24 @@ export type Meeting = {
   access: MeetingAccess;
 };
 
+export type MeetingDetails = Meeting & {
+  languages: string[];
+  participants: { id: string; name: string; title: string }[];
+  externalParticipants: { name: string; company: string; title: string }[];
+};
+
+const meetingPath = (id: string) => `${ApiRoute.Meetings}/${encodeURIComponent(id)}` as const;
+
 /** One page of meetings. The user is in the key, so a user never sees what the browser kept for another one. */
 export const useMeetings = ({ query }: GridState) =>
   useQuery({
     queryKey: [readUserId(), ApiRoute.Meetings, query],
     queryFn: ({ signal }) => callApi<Page<Meeting>>(ApiRoute.Meetings, { query, signal }),
     placeholderData: keepPreviousData,
+  });
+
+export const useMeeting = (id: string) =>
+  useQuery({
+    queryKey: [readUserId(), meetingPath(id)],
+    queryFn: ({ signal }) => callApi<MeetingDetails>(meetingPath(id), { signal }),
   });
