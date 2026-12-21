@@ -28,7 +28,7 @@
 
 ## Automatic checks: git hooks, then CI
 
-- **Git hooks:** types, formatting and the commit message format are checked before each commit. An agent gets the same feedback as a person, without waiting.
+- **Git hooks:** types, lint, formatting and the commit message format are checked before each commit. An agent gets the same feedback as a person, without waiting.
 - **CI:** once the tests are in place, every change runs them, starting with the protection tests. Hooks can be skipped; CI cannot, so it decides what gets merged.
 
 ## If we go to the cloud: infrastructure as code
