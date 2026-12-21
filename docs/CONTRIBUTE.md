@@ -1,44 +1,48 @@
-# Règles de contribution
+# Contributing rules
 
-Ces règles valent pour tout le monde, agents de code compris.
+These rules apply to everyone, coding agents included.
 
 ## Commits
 
-Format : `type: description courte`
+Format: `type: short description`
 
-| Type | Usage |
+| Type | Use |
 | --- | --- |
-| `feat:` | nouvelle fonctionnalité |
-| `fix:` | correction de bug |
+| `feat:` | new feature |
+| `fix:` | bug fix |
 | `doc:` | documentation |
-| `test:` | ajout ou modification de tests |
-| `refactor:` | changement de code sans effet sur le comportement |
-| `chore:` | configuration, dépendances, outillage |
+| `test:` | adding or changing tests |
+| `refactor:` | code change with no effect on behavior |
+| `chore:` | configuration, dependencies, tooling |
 
-- Un commit = un changement cohérent. Commiter petit et souvent.
-- Garder l’historique réel : pas de squash, pas de réécriture des commits.
+- One commit = one change. Do not bundle. Commit small and often.
+- Keep the real history: no squash, no rewriting commits.
 
-## Périmètre
+## Language
 
-- Préférer une tranche étroite et finie à un ensemble large et fragile.
-- Le `README.md` doit permettre de lancer l’application en une commande. Le vérifier à chaque changement qui touche au démarrage.
+- Code, documentation and commit messages are in English.
 
-## Données
+## Scope
 
-- Les données de l’exercice sont synthétiques, mais le code doit les traiter comme de vraies données personnelles.
-- Noter dans `DECISIONS.md` tout choix d’envoyer ces données à un service externe.
-- Ne jamais commiter de secret (clé d’API, `.env`).
+- Prefer a narrow, finished slice to a broad, fragile whole.
+- The `README.md` must launch the application in one command. Check it after every change that affects startup.
 
-## Agents de code
+## Data
 
-- Les consignes et garde-fous donnés aux agents sont versionnés dans le dépôt.
-- Relire et tester le code produit par un agent avant de le commiter.
-- Quand un agent se trompe, noter tout de suite l’erreur et comment elle a été vue dans `AI_USAGE.md`.
+- The exercise data is synthetic, but the code must treat it like real personal data.
+- Record in `DECISIONS.md` any choice to send this data to an external service.
+- Never commit secrets (API keys, `.env`).
 
-## Documents à tenir à jour
+## Coding agents
 
-| Fichier | Contenu | Longueur |
+- Instructions and guardrails given to agents are versioned in the repository.
+- Review and test agent-written code before committing it.
+- When an agent gets something wrong, record the mistake and how it was spotted in `AI_USAGE.md` right away.
+
+## Documents to keep up to date
+
+| File | Contents | Length |
 | --- | --- | --- |
-| `DECISIONS.md` | les décisions qui ont compté, et pourquoi | une page au plus |
-| `AI_USAGE.md` | outils, délégation, garde-fous, erreur d’un agent | une demi-page |
-| `NEXT.md` | la prochaine chose à livrer, et pourquoi | une demi-page ou du code |
+| `DECISIONS.md` | the decisions that mattered, and why | one page at most |
+| `AI_USAGE.md` | tools, delegation, guardrails, an agent mistake | half a page |
+| `NEXT.md` | the next thing to ship, and why | half a page or code |
