@@ -8,3 +8,6 @@ export const LoginUser = z.strictObject({
   organization: z.string(),
 });
 export type LoginUser = z.infer<typeof LoginUser>;
+
+/** The user who makes the request. */
+export type CurrentUser = { id: string; organizationId: string };

@@ -2,3 +2,6 @@ import type { EnumOf } from "./enum.ts";
 
 export const ApiRoute = { Health: "/health", Users: "/users" } as const;
 export type ApiRoute = EnumOf<typeof ApiRoute>;
+
+/** The fake login: the browser sends the id of the chosen user, and nothing else. */
+export const USER_HEADER = "x-user-id";
