@@ -1,5 +1,5 @@
 # Start: podman compose up -d --build
-# The services do not talk to each other yet.
+# The web page and the API do not use the other services yet.
 # LM Studio is not here: it runs outside the containers, because it needs the GPU.
 
 name: seedext-exercise
@@ -9,6 +9,15 @@ services:
     image: seedext-api
     build: { context: ., dockerfile: apps/api/Dockerfile }
     ports: ["127.0.0.1:3001:3001"]
+
+  # Runs once: applies the migrations and creates the queue, then stops. The only one that owns the tables.
+  migrate:
+    image: seedext-migrate
+    build: { context: ., dockerfile: apps/api/Dockerfile, target: migrate }
+    environment:
+      MIGRATION_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-local-only}@postgres:5432/meetings
+    depends_on:
+      postgres: { condition: service_healthy }
 
   web:
     image: seedext-web

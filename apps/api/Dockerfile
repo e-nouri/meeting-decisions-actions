@@ -1,11 +1,24 @@
 # Build from the root of the repository: podman build -f apps/api/Dockerfile .
-FROM node:24-slim
+FROM node:24-slim AS base
 RUN corepack enable
 WORKDIR /repo
 # Dependencies first: they change less often than the code, so rebuilds are faster.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
-RUN pnpm install --frozen-lockfile --prod --filter api
+
+# Runs once before the others: applies the migrations and creates the queue.
+FROM base AS migrate
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN pnpm install --frozen-lockfile --filter api
+COPY apps/api apps/api
+WORKDIR /repo/apps/api
+USER node
+CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node src/setup-queue.ts"]
+
+# The API and the worker. compose.yaml gives the worker its own command.
+FROM base
+# The store of pnpm stays out of the image: it would be a second copy of each package.
+RUN --mount=type=cache,target=/pnpm-store pnpm install --store-dir /pnpm-store --frozen-lockfile --prod --filter api
 COPY apps/api/src apps/api/src
 WORKDIR /repo/apps/api
 USER node
