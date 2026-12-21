@@ -58,3 +58,8 @@
 - **What:** a "sign in as" list, where you pick one of the users from the data.
 - **Why:** lack of time. We kept the hours for the access rules, which a real login would not replace.
 - **Limit:** anyone can pick any user, so this version must not hold real meetings. The options for a real login are in [Deployment](DEPLOYMENT.md).
+
+## The exercise data is in the repository
+
+- **Why:** it is synthetic, and the application must start with its 12 meetings in one command.
+- **Limit:** this is only for the exercise data. Real meetings never go in Git or in the container images.
