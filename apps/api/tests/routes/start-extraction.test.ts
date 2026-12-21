@@ -61,6 +61,14 @@ describe("who can start an extraction", { skip: url ? false : "DATABASE_URL is n
     assert.deepEqual(jobs, []);
   });
 
+  test("a blocked extraction does not start again, and the answer says it", async () => {
+    await setState({ status: ExtractionStatus.blocked, failure: "test" });
+    const answer = await start(owner);
+    const { extraction } = answer.json<{ extraction: ExtractionState }>();
+    assert.deepEqual([answer.statusCode, extraction.status, extraction.failure], [409, ExtractionStatus.blocked, "test"]);
+    assert.deepEqual(jobs, []);
+  });
+
   test("several clicks at the same time give one job", async () => {
     await setState({ status: ExtractionStatus.failed });
     await Promise.all([start(owner), start(owner), start(owner)]);

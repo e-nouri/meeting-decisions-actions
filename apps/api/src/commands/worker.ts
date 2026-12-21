@@ -25,7 +25,7 @@ await boss.work(Queue.Extract, { batchSize: 1, includeMetadata: true }, async ([
     console.error(`${name}: ${failure}`);
     const isUseful = !(error instanceof ModelError) || canTryAgain(error);
     if (isUseful && job.retryCount < job.retryLimit) throw new Error(failure);
-    await failExtraction(database, target, error instanceof ModelError ? error.failure : "internal error");
+    await failExtraction(database, target, error instanceof ModelError ? error.failure : "internal error", !isUseful);
   }
 });
 

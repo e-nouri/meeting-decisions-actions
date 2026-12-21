@@ -26,6 +26,8 @@ enum ExtractionStatus {
   running
   done
   failed
+  // A user cannot start it again.
+  blocked
 }
 
 enum ResultKind {
@@ -162,6 +164,8 @@ model Extraction {
   partCount      Int              @default(0) @map("part_count")
   // A short reason, never the text of the transcript or the answer of the model.
   failure        String?
+  // One run is all the tries of one job.
+  failedRuns     Int              @default(0) @map("failed_runs")
   createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   meeting        Meeting          @relation(fields: [meetingId, organizationId], references: [id, organizationId])

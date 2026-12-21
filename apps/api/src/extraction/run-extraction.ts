@@ -18,6 +18,9 @@ import { judgeResult } from "./judge.ts";
 import { instructionsFor, toText } from "./prompt.ts";
 import { type Part, splitTranscript } from "./split.ts";
 
+/** After this number of failed runs, a user cannot start the extraction again: each run can use tokens. */
+const MAXIMUM_FAILED_RUNS = 3;
+
 type People = Map<string, string | null>;
 
 /**
@@ -86,14 +89,22 @@ function openJudge(models: Models, context: MeetingContext) {
   };
 }
 
-/** The reason is one of our own short texts, never the text of an error. A finished extraction does not change. */
-export async function failExtraction(database: PrismaClient, job: ExtractJob, failure: string): Promise<void> {
-  await forOrganization(database, job.organizationId, (transaction) =>
-    transaction.extraction.updateMany({
-      where: { meetingId: job.meetingId, status: { in: [ExtractionStatus.queued, ExtractionStatus.running] } },
-      data: { status: ExtractionStatus.failed, failure },
-    }),
-  );
+/**
+ * The reason is one of our own short texts, never the text of an error. A finished extraction does not change.
+ * It is blocked when a new run would fail again, or when too many runs failed.
+ */
+export async function failExtraction(database: PrismaClient, job: ExtractJob, failure: string, willFailAgain = false): Promise<void> {
+  const { meetingId, organizationId } = job;
+  await forOrganization(database, organizationId, async (transaction) => {
+    await transaction.extraction.updateMany({
+      where: { meetingId, status: { in: [ExtractionStatus.queued, ExtractionStatus.running] } },
+      data: { status: willFailAgain ? ExtractionStatus.blocked : ExtractionStatus.failed, failure, failedRuns: { increment: 1 } },
+    });
+    await transaction.extraction.updateMany({
+      where: { meetingId, status: ExtractionStatus.failed, failedRuns: { gte: MAXIMUM_FAILED_RUNS } },
+      data: { status: ExtractionStatus.blocked },
+    });
+  });
 }
 
 /** Exported for the evaluation of the prompt. */

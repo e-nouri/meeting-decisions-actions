@@ -55,7 +55,7 @@ describe("the extraction", { skip: url ? false : "DATABASE_URL is not set" }, ()
   let first: Prisma.ExtractionUpdateInput;
   before(async () => {
     const { status, model, partCount, inputTokens, outputTokens, costUsd } = (await state())!;
-    first = { status, model, partCount, inputTokens, outputTokens, costUsd, failure: null };
+    first = { status, model, partCount, inputTokens, outputTokens, costUsd, failure: null, failedRuns: 0 };
     assert.deepEqual(await results(), [], "m-008 has nothing to extract: this test must not remove real results");
     await inOrganization((transaction) =>
       transaction.extraction.update({ where: { meetingId }, data: { status: "queued", inputTokens: 0, outputTokens: 0, costUsd: 0 } }),
@@ -132,5 +132,19 @@ describe("the extraction", { skip: url ? false : "DATABASE_URL is not set" }, ()
     await failExtraction(database, job, "the worker stopped");
     const { status, failure } = (await state())!;
     assert.deepEqual([status, failure], ["failed", "the worker stopped"]);
+  });
+
+  test("an extraction is blocked after three failed runs, or at once when a new run would fail again", async () => {
+    const setRunning = (data: Prisma.ExtractionUpdateInput = {}) =>
+      inOrganization((transaction) => transaction.extraction.update({ where: { meetingId }, data: { ...data, status: "running" } }));
+    await setRunning({ failedRuns: 0 });
+    for (const expected of ["failed", "failed", "blocked"]) {
+      await setRunning();
+      await failExtraction(database, job, ModelFailure.Unavailable);
+      assert.equal((await state())?.status, expected);
+    }
+    await setRunning({ failedRuns: 0 });
+    await failExtraction(database, job, ModelFailure.WrongShape, true);
+    assert.equal((await state())?.status, "blocked");
   });
 });

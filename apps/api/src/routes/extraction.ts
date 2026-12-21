@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import type { PrismaClient } from "../generated/prisma/client.ts";
+import { ExtractionStatus, type PrismaClient } from "../generated/prisma/client.ts";
 import type { SendExtractJob } from "../queue/client.ts";
 import { findExtraction } from "../results/list-results.ts";
 import { startExtraction } from "../results/start-extraction.ts";
@@ -18,11 +18,12 @@ export function extractionRoutes(app: FastifyInstance, database: PrismaClient, s
     return found;
   });
 
-  // 202: the worker does the work later. The browser asks for the state until it ends.
+  // 202: the worker does the work later. The browser asks for the state until it ends. 409: the extraction is blocked.
   app.post<OneMeeting>(ApiRoute.Extraction, async (request, reply) => {
     const user = await requireUser(database, request);
     const { meetingId } = request.params;
     if (!(await startExtraction(database, sendJob, user, meetingId))) throw await refuse(database, user, { meetingId });
-    return reply.code(202).send(await findExtraction(database, user, meetingId));
+    const found = await findExtraction(database, user, meetingId);
+    return reply.code(found?.extraction?.status === ExtractionStatus.blocked ? 409 : 202).send(found);
   });
 }
